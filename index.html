@@ -1,54 +1,70 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>دنیای محمد | فوتسال، بازی و هدف‌ها</title>
-<style>
-:root{--bg:#0b1220;--panel:#131f32;--panel2:#192942;--text:#f4f7fb;--muted:#a9b8cc;--lime:#c8f169;--cyan:#62d9e8;--line:#263750}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 85% 5%,#1d3550 0,transparent 28%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
-a{color:inherit;text-decoration:none}.wrap{width:min(1080px,92%);margin:auto}
-header{position:sticky;top:0;z-index:5;background:#0b1220dd;backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0}.brand{font-weight:900;font-size:1.1rem}.brand span{color:var(--lime)}.links{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}.links a:hover{color:var(--lime)}
-.hero{padding:76px 0 58px;display:grid;grid-template-columns:1.3fr .7fr;gap:28px;align-items:center}
-.kicker{color:var(--lime);font-weight:bold;letter-spacing:.3px}.hero h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:1.25;margin:12px 0}.hero h1 em{font-style:normal;color:var(--lime)}.lead{color:var(--muted);max-width:620px;font-size:1.05rem}
-.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}.btn{display:inline-block;padding:10px 19px;border-radius:12px;font-weight:bold;background:var(--lime);color:#14200a}.btn.alt{background:transparent;border:1px solid #53677f;color:var(--text)}
-.hero-card{background:linear-gradient(145deg,#203751,#111d30);border:1px solid #344963;border-radius:26px;padding:26px;box-shadow:0 20px 60px #0005;transform:rotate(-2deg)}
-.ball{width:118px;height:118px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--lime),#8ebc3c);color:#14200a;font-size:3.4rem;box-shadow:0 10px 35px #c8f14433}
-.hero-card h3{text-align:center;margin:0}.hero-card p{text-align:center;color:var(--muted);margin:5px 0 0}
-section{padding:40px 0}.section-head{margin-bottom:20px}.section-head small{color:var(--cyan);font-weight:bold}.section-head h2{font-size:1.8rem;margin:3px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:22px;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#718ba8}.emoji{font-size:2rem}.card h3{margin:8px 0 5px}.card p{margin:0;color:var(--muted);font-size:.94rem}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}.stat{background:#101b2c;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}.stat b{display:block;color:var(--lime);font-size:1.15rem}.stat span{color:var(--muted);font-size:.85rem}
-.quote{border-right:4px solid var(--lime);background:#142239;padding:20px 22px;border-radius:14px;color:#eaf3ff;font-size:1.1rem}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);text-align:center;font-size:.88rem}
-@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:48px}.hero-card{max-width:330px;margin:auto}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.links{gap:10px;font-size:.8rem}nav{align-items:flex-start;flex-direction:column}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HAKIM SCHOOL</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header><div class="wrap"><nav><a class="brand" href="#home">MOHAMMAD<span>.</span></a><div class="links"><a href="#about">درباره من</a><a href="#interests">علاقه‌مندی‌ها</a><a href="#goals">هدف‌ها</a></div></nav></div></header>
-<main class="wrap">
-<section class="hero" id="home">
-<div><div class="kicker">به دنیای من خوش اومدی 👋</div><h1>من محمدم؛<br><em>همیشه در حال پیشرفت</em></h1>
-<p class="lead">اینجا گوشه‌ای از دنیای منه؛ از هیجان فوتسال و ساخت‌وساز توی ماینکرفت تا یادگیری چیزهای تازه و دنبال‌کردن هدف‌هام.</p>
-<div class="actions"><a class="btn" href="#interests">بزن بریم!</a><a class="btn alt" href="#goals">هدف‌هام رو ببین</a></div></div>
-<div class="hero-card"><div class="ball">⚽</div><h3>بازی کن، یاد بگیر، قوی‌تر شو</h3><p>قدم‌به‌قدم تا هدف‌های بزرگ</p></div>
-</section>
-<section id="about"><div class="section-head"><small>یک معرفی کوتاه</small><h2>درباره من</h2></div>
-<div class="quote">من محمدم؛ عاشق رقابت، بازی‌های هیجان‌انگیز و یادگرفتن مهارت‌های جدید. دوست دارم هر روز یه قدم بهتر از دیروز باشم.</div>
-<div class="stats"><div class="stat"><b>⚽ فوتسال</b><span>تلاش برای بازی بهتر</span></div><div class="stat"><b>🎮 ماینکرفت</b><span>ساختن و کشف کردن</span></div><div class="stat"><b>📚 یادگیری</b><span>هر روز یک چیز تازه</span></div></div></section>
-<section id="interests"><div class="section-head"><small>چیزهایی که دوست دارم</small><h2>علاقه‌مندی‌ها</h2></div>
-<div class="grid">
-<article class="card"><div class="emoji">⚽</div><h3>فوتسال</h3><p>تمرین، مسابقه، کار تیمی و تلاش برای اینکه توی زمین بهترین عملکردم رو داشته باشم.</p></article>
-<article class="card"><div class="emoji">⛏️</div><h3>ماینکرفت</h3><p>ساخت فارم‌های خفن، پیدا کردن راه‌حل و تبدیل ایده‌ها به سازه‌های واقعی.</p></article>
-<article class="card"><div class="emoji">🧠</div><h3>یادگیری</h3><p>درس خوندن، حل مسئله و یادگرفتن مهارت‌هایی که توی آینده به دردم می‌خورن.</p></article>
-</div></section>
-<section id="goals"><div class="section-head"><small>مسیر پیش رو</small><h2>هدف‌های من</h2></div>
-<div class="grid">
-<article class="card"><div class="emoji">🏆</div><h3>پیشرفت در فوتسال</h3><p>تمرین منظم، همکاری با تیم و بهتر شدن در هر مسابقه.</p></article>
-<article class="card"><div class="emoji">💪</div><h3>قوی‌تر شدن</h3><p>توجه به تمرین اصولی، استراحت کافی و تغذیه متعادل.</p></article>
-<article class="card"><div class="emoji">🔧</div><h3>یادگیری مهارت فنی</h3><p>آشنایی بیشتر با برق خودرو، عیب‌یابی و تکنولوژی‌های جدید.</p></article>
-</div></section>
-</main>
-<footer><div class="wrap">ساخته‌شده برای محمد ✦ <span id="year">۱۴۰۵</span></div></footer>
-</body></html>
+
+<header class="header">
+  <div class="logo">HS</div>
+  <div>
+    <h2>HAKIM SCHOOL</h2>
+    <small>سامانه هوشمند آموزشی حکیم</small>
+  </div>
+</header>
+
+<main class="main">
+
+  <section class="hero">
+    <span class="tag">آینده آموزش، همین‌جاست</span>
+    <h1>به حکیم خوش آمدید</h1>
+    <p>یاد بگیر، پیشرفت کن، بدرخش.</p>
+  </section>
+
+  <section class="login" id="roleSection">
+    <h2>ورود به سامانه</h2>
+    <p>برای ادامه، نقش خود را انتخاب کنید.</p>
+    <button onclick="showLogin('student')">ورود دانش‌آموز</button>
+    <button onclick="showLogin('teacher')">ورود دبیر</button>
+    <button onclick="showLogin('admin')">ورود مدیر</button>
+  </section>
+
+  <section class="login" id="loginSection" hidden>
+    <h2 id="loginTitle">ورود</h2>
+    <form onsubmit="login(event)">
+      <input id="username" type="text" placeholder="نام کاربری" required>
+      <input id="password" type="password" placeholder="رمز عبور" required>
+      <button type="submit">ورود</button>
+    </form>
+    <p id="message"></p>
+    <button type="button" onclick="backToRoles()">بازگشت</button>
+  </section>
+
+  <!-- پنل دانش آموز -->
+
+  <section class="dashboard" id="studentDashboard" hidden>
+
+    <aside class="sidebar">
+      <div class="sidebar-logo">HS</div>
+      <h3>پنل دانش‌آموز</h3>
+
+      <button onclick="showStudentPage('home')">🏠 داشبورد</button>
+      <button onclick="showStudentPage('grades')">📊 کارنامه و نمرات</button>
+      <button onclick="showStudentPage('schedule')">📅 برنامه هفتگی</button>
+      <button onclick="showStudentPage('homework')">📝 تکالیف و آزمون‌ها</button>
+      <button onclick="showStudentPage('attendance')">🕒 حضور و غیاب</button>
+      <button>📢 اطلاعیه‌ها</button>
+      <button onclick="showStudentPage('live')">🎥 HAKIM LIVE</button>
+      <button onclick="logout()">خروج از حساب</button>
+    </aside>
+
+    <div class="dashboard-content">
+
+      <!-- داشبورد اصلی -->
+
+      <section id="studentHome">
+        <div class="dashboard-header">
