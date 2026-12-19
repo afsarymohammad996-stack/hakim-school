@@ -1,57 +1,108 @@
-/* =====================================
-   HAKIM SCHOOL - MAIN SCRIPT
-===================================== */
+
+/* =========================================
+   HAKIM SCHOOL - COMPLETE SCRIPT
+========================================= */
 
 let selectedRole = "";
 let currentRole = "";
 
-const SUPABASE_URL = "https://hyetxihayjtzkddfqoba.supabase.co";
-const SUPABASE_KEY = "sb_publishable_ULGV5ssG4ukFovnWJD6e_g_yGR3dyyr";
+let boardInitialized = false;
+let boardDrawing = false;
 
-const TEACHER_UID = "b37e4fa3-7d75-461a-a663-408d91f1f03e";
+let grades = [];
+let attendanceRecords = [];
 
-const TOKEN_FUNCTION_URL =
-  "https://hyetxihayjtzkddfqoba.supabase.co/functions/v1/digital-samba-token";
+let assignments = [
+  {
+    title: "تمرین ریاضی",
+    subject: "ریاضی",
+    type: "تکلیف",
+    deadline: "۱۴۰۵/۱۰/۲۰"
+  },
+  {
+    title: "خلاصه فصل علوم",
+    subject: "علوم",
+    type: "تکلیف",
+    deadline: "۱۴۰۵/۱۰/۲۲"
+  }
+];
 
-const ROOM_URL = "https://123321wq.digitalsamba.com/hakim-live";
+let classes = ["۸۰۱", "۸۰۲", "۸۰۳"];
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let students = [
+  { id: "801-01", name: "علی رضایی", className: "۸۰۱" },
+  { id: "801-02", name: "امیر محمدی", className: "۸۰۱" },
+  { id: "801-03", name: "محمد احمدی", className: "۸۰۱" },
+  { id: "802-01", name: "پارسا کریمی", className: "۸۰۲" },
+  { id: "802-02", name: "آرین حسینی", className: "۸۰۲" },
+  { id: "802-03", name: "رضا موسوی", className: "۸۰۲" }
+];
+
+let livePermissions = {
+  microphone: false,
+  board: false
+};
 
 const demoAccounts = {
-  student: {
-    username: "student",
-    password: "Hakim1407"
-  },
-  admin: {
-    username: "admin",
-    password: "Hakim1405"
-  }
+  student: { username: "student", password: "Hakim1407" },
+  teacher: { username: "teacher", password: "Hakim1406" },
+  admin: { username: "admin", password: "Hakim1405" }
 };
 
 function el(id) {
   return document.getElementById(id);
 }
 
-function hideAll() {
-  [
-    "roleSection",
-    "loginSection",
-    "studentDashboard",
-    "teacherDashboard",
-    "adminDashboard"
-  ].forEach(id => {
-    el(id).hidden = true;
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (char) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[char];
   });
 }
 
+/* ذخیره اطلاعات */
+
+function saveHakimData() {
+  try {
+    localStorage.setItem("hakim_students", JSON.stringify(students));
+    localStorage.setItem("hakim_classes", JSON.stringify(classes));
+    localStorage.setItem("hakim_grades", JSON.stringify(grades));
+    localStorage.setItem("hakim_attendance", JSON.stringify(attendanceRecords));
+    localStorage.setItem("hakim_assignments", JSON.stringify(assignments));
+  } catch (error) {
+    console.error("Save error:", error);
+  }
+}
+
+function loadHakimData() {
+  try {
+    const savedStudents = localStorage.getItem("hakim_students");
+    const savedClasses = localStorage.getItem("hakim_classes");
+    const savedGrades = localStorage.getItem("hakim_grades");
+    const savedAttendance = localStorage.getItem("hakim_attendance");
+    const savedAssignments = localStorage.getItem("hakim_assignments");
+
+    if (savedStudents) students = JSON.parse(savedStudents);
+    if (savedClasses) classes = JSON.parse(savedClasses);
+    if (savedGrades) grades = JSON.parse(savedGrades);
+    if (savedAttendance) attendanceRecords = JSON.parse(savedAttendance);
+    if (savedAssignments) assignments = JSON.parse(savedAssignments);
+  } catch (error) {
+    console.error("Load error:", error);
+  }
+}
+
+/* =========================================
+   LOGIN
+========================================= */
+
 function showLogin(role) {
   selectedRole = role;
-  hideAll();
-
-  el("loginSection").hidden = false;
 
   const titles = {
     student: "ورود دانش‌آموز",
@@ -59,351 +110,822 @@ function showLogin(role) {
     admin: "ورود مدیر"
   };
 
-  el("loginTitle").textContent = titles[role];
-  el("message").textContent = "";
+  el("roleSection").hidden = true;
+  el("loginSection").hidden = false;
+  el("loginTitle").textContent = titles[role] || "ورود";
+
   el("username").value = "";
   el("password").value = "";
+  el("message").textContent = "";
 }
 
 function backToRoles() {
-  hideAll();
-  el("roleSection").hidden = false;
   selectedRole = "";
+
+  el("loginSection").hidden = true;
+  el("roleSection").hidden = false;
+  el("message").textContent = "";
 }
 
-async function login(event) {
+function login(event) {
   event.preventDefault();
 
   const username = el("username").value.trim();
   const password = el("password").value;
 
-  el("message").textContent = "در حال بررسی اطلاعات...";
+  const account = demoAccounts[selectedRole];
 
-  try {
-    if (selectedRole === "student") {
-      if (
-        username === demoAccounts.student.username &&
-        password === demoAccounts.student.password
-      ) {
-        currentRole = "student";
-        openDashboard("student");
-        return;
-      }
-
-      throw new Error("نام کاربری یا رمز دانش‌آموز اشتباه است.");
-    }
-
-    if (selectedRole === "admin") {
-      if (
-        username === demoAccounts.admin.username &&
-        password === demoAccounts.admin.password
-      ) {
-        currentRole = "admin";
-        openDashboard("admin");
-        return;
-      }
-
-      throw new Error("نام کاربری یا رمز مدیر اشتباه است.");
-    }
-
-    if (selectedRole === "teacher") {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email: username,
-          password: password
-        });
-
-      if (error) {
-        throw new Error("ایمیل یا رمز دبیر اشتباه است.");
-      }
-
-      if (!data.user || data.user.id !== TEACHER_UID) {
-        await supabaseClient.auth.signOut();
-        throw new Error("این حساب اجازه ورود به پنل دبیر را ندارد.");
-      }
-
-      currentRole = "teacher";
-      openDashboard("teacher");
-    }
-
-  } catch (error) {
-    el("message").textContent =
-      error.message || "ورود ناموفق بود.";
+  if (!account || username !== account.username || password !== account.password) {
+    el("message").textContent = "نام کاربری یا رمز عبور اشتباه است.";
+    return;
   }
-}
 
-function openDashboard(role) {
-  hideAll();
+  currentRole = selectedRole;
 
-  currentRole = role;
+  el("loginSection").hidden = true;
+  el("roleSection").hidden = true;
 
-  const dashboard = {
-    student: "studentDashboard",
-    teacher: "teacherDashboard",
-    admin: "adminDashboard"
-  };
-
-  el(dashboard[role]).hidden = false;
-
-  if (role === "teacher") {
-    renderTeacherLists();
+  if (currentRole === "student") {
+    el("studentDashboard").hidden = false;
+    showStudentPage("home");
   }
-}
 
-async function logout() {
   if (currentRole === "teacher") {
-    await supabaseClient.auth.signOut();
+    showTeacherPanel();
   }
 
+  if (currentRole === "admin") {
+    showAdminPanel();
+  }
+}
+
+/* =========================================
+   LOGOUT
+========================================= */
+
+function hideStaffPanels() {
+  const teacher = el("teacherDashboard");
+  const admin = el("adminDashboard");
+
+  if (teacher) teacher.remove();
+  if (admin) admin.remove();
+}
+
+function logout() {
   currentRole = "";
   selectedRole = "";
 
-  hideAll();
+  const studentDashboard = el("studentDashboard");
+  if (studentDashboard) studentDashboard.hidden = true;
+
+  hideStaffPanels();
+
+  el("loginSection").hidden = true;
   el("roleSection").hidden = false;
+
+  if (el("username")) el("username").value = "";
+  if (el("password")) el("password").value = "";
+  if (el("message")) el("message").textContent = "";
 }
 
-/* =====================================
-   STUDENT PAGES
-===================================== */
+/* =========================================
+   STUDENT PANEL
+========================================= */
 
-function showStudentPage(page, button) {
-  document.querySelectorAll("#studentDashboard .page")
-    .forEach(item => item.hidden = true);
+function showStudentPage(page) {
+  const pages = {
+    home: "studentHome",
+    grades: "gradesPage",
+    schedule: "schedulePage",
+    homework: "homeworkPage",
+    attendance: "attendancePage",
+    live: "livePage"
+  };
 
-  const target = el("student-" + page);
-
-  if (target) target.hidden = false;
-
-  document.querySelectorAll("#studentDashboard .tabs button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  if (button) button.classList.add("active");
-}
-
-/* =====================================
-   TEACHER AND ADMIN PAGES
-===================================== */
-
-function showStaffPage(role, page, button) {
-  const dashboard = el(role + "Dashboard");
-
-  dashboard.querySelectorAll(".page")
-    .forEach(item => item.hidden = true);
-
-  const target = el(role + "-" + page);
-
-  if (target) target.hidden = false;
-
-  dashboard.querySelectorAll(".tabs button")
-    .forEach(btn => btn.classList.remove("active"));
-
-  if (button) button.classList.add("active");
-
-  if (role === "teacher") {
-    renderTeacherLists();
-  }
-}
-
-/* =====================================
-   LOCAL DATA
-===================================== */
-
-function getStoredData(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function saveStoredData(key, data) {
-  localStorage.setItem(key, JSON.stringify(data));
-}
-
-function addGrade() {
-  const student = el("gradeStudent").value.trim();
-  const subject = el("gradeSubject").value.trim();
-  const value = Number(el("gradeValue").value);
-
-  if (!student || !subject || !Number.isFinite(value) ||
-      value < 0 || value > 20) {
-    alert("اطلاعات نمره را درست وارد کنید.");
-    return;
-  }
-
-  const grades = getStoredData("hakim_grades");
-
-  grades.push({
-    student,
-    subject,
-    value
+  Object.values(pages).forEach(function (id) {
+    const section = el(id);
+    if (section) section.hidden = true;
   });
 
-  saveStoredData("hakim_grades", grades);
+  const selectedPage = el(pages[page]);
 
-  el("gradeStudent").value = "";
+  if (selectedPage) selectedPage.hidden = false;
+
+  if (page === "homework") updateHomeworkStats();
+
+  if (page === "live") {
+    requestAnimationFrame(initializeBoard);
+  }
+}
+
+/* =========================================
+   HOMEWORK
+========================================= */
+
+function filterHomework(type) {
+  document.querySelectorAll(".homework-card").forEach(function (card) {
+    card.hidden = type !== "all" && card.dataset.type !== type;
+  });
+}
+
+function markHomeworkDone(button) {
+  const card = button.closest(".homework-card");
+
+  if (!card || card.dataset.done === "true") return;
+
+  card.dataset.done = "true";
+  card.classList.add("completed");
+
+  button.textContent = "انجام شد ✓";
+  button.disabled = true;
+
+  updateHomeworkStats();
+}
+
+function updateHomeworkStats() {
+  const homework = document.querySelectorAll(
+    '.homework-card[data-type="homework"]'
+  );
+
+  const exams = document.querySelectorAll(
+    '.homework-card[data-type="exam"]'
+  );
+
+  const pending = document.querySelectorAll(
+    '.homework-card[data-type="homework"]:not([data-done="true"])'
+  );
+
+  if (el("totalHomework")) {
+    el("totalHomework").textContent = homework.length;
+  }
+
+  if (el("pendingHomework")) {
+    el("pendingHomework").textContent = pending.length;
+  }
+
+  if (el("totalExams")) {
+    el("totalExams").textContent = exams.length;
+  }
+}
+
+/* =========================================
+   ATTENDANCE FILTER
+========================================= */
+
+function filterAttendance(status) {
+  document.querySelectorAll("#attendanceTable tr").forEach(function (row) {
+    row.hidden = status !== "all" && row.dataset.status !== status;
+  });
+}
+
+/* =========================================
+   TEACHER PANEL
+========================================= */
+
+function showTeacherPanel() {
+  hideStaffPanels();
+
+  const panel = document.createElement("section");
+  panel.id = "teacherDashboard";
+  panel.className = "staff-dashboard";
+
+  panel.innerHTML = `
+    <div class="dashboard-header">
+      <div>
+        <h1>پنل دبیران</h1>
+        <p>سامانه مدیریت آموزشی مدرسه حکیم</p>
+      </div>
+      <button onclick="logout()">خروج</button>
+    </div>
+
+    <div class="dashboard-content">
+      <nav class="staff-nav">
+        <button onclick="teacherSection('home')">داشبورد</button>
+        <button onclick="teacherSection('classes')">کلاس‌ها</button>
+        <button onclick="teacherSection('grades')">ثبت نمره</button>
+        <button onclick="teacherSection('attendance')">حضور و غیاب</button>
+        <button onclick="teacherSection('assignments')">تکالیف</button>
+        <button onclick="teacherSection('live')">کلاس آنلاین</button>
+      </nav>
+
+      <div id="teacherContent"></div>
+    </div>
+  `;
+
+  document.querySelector(".main").appendChild(panel);
+
+  teacherSection("home");
+}
+
+function teacherSection(section) {
+  const content = el("teacherContent");
+  if (!content) return;
+
+  if (section === "home") {
+    content.innerHTML = `
+      <h2>داشبورد دبیر</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>${classes.length}</h3>
+          <p>تعداد کلاس‌ها</p>
+        </div>
+        <div class="card">
+          <h3>${students.length}</h3>
+          <p>تعداد دانش‌آموزان</p>
+        </div>
+        <div class="card">
+          <h3>${grades.length}</h3>
+          <p>نمرات ثبت‌شده</p>
+        </div>
+      </div>
+    `;
+  }
+
+  if (section === "classes") {
+    content.innerHTML = `
+      <h2>کلاس‌های من</h2>
+      <div class="cards">
+        ${classes.map(function (className) {
+          return `
+            <div class="card">
+              <h3>کلاس ${safeText(className)}</h3>
+              <p>تعداد دانش‌آموز:
+                ${students.filter(s => s.className === className).length}
+              </p>
+              <button onclick="showClassStudents('${safeText(className)}')">
+                مشاهده دانش‌آموزان
+              </button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+  }
+
+  if (section === "grades") {
+    content.innerHTML = `
+      <h2>ثبت نمره</h2>
+
+      <form class="staff-form" onsubmit="addGrade(event)">
+        <label>کلاس</label>
+        <select id="gradeClass" required>
+          ${classes.map(c => `<option value="${safeText(c)}">${safeText(c)}</option>`).join("")}
+        </select>
+
+        <label>دانش‌آموز</label>
+        <select id="gradeStudent" required>
+          ${students.map(s => `<option value="${safeText(s.id)}">${safeText(s.name)} - ${safeText(s.className)}</option>`).join("")}
+        </select>
+
+        <label>نام درس</label>
+        <input id="gradeSubject" placeholder="مثلاً ریاضی" required>
+
+        <label>نمره</label>
+        <input id="gradeValue" type="number" min="0" max="20" step="0.25" required>
+
+        <button type="submit">ثبت نمره</button>
+      </form>
+
+      <div id="gradesList"></div>
+    `;
+
+    renderGrades();
+  }
+
+  if (section === "attendance") {
+    content.innerHTML = `
+      <h2>ثبت حضور و غیاب</h2>
+
+      <form class="staff-form" onsubmit="addAttendance(event)">
+        <label>کلاس</label>
+        <select id="attendanceClass" required>
+          ${classes.map(c => `<option value="${safeText(c)}">${safeText(c)}</option>`).join("")}
+        </select>
+
+        <label>دانش‌آموز</label>
+        <select id="attendanceStudent" required>
+          ${students.map(s => `<option value="${safeText(s.id)}">${safeText(s.name)}</option>`).join("")}
+        </select>
+
+        <label>وضعیت</label>
+        <select id="attendanceStatus">
+          <option value="present">حاضر</option>
+          <option value="absent">غایب</option>
+          <option value="late">تأخیر</option>
+        </select>
+
+        <button type="submit">ثبت وضعیت</button>
+      </form>
+
+      <div id="attendanceList"></div>
+    `;
+
+    renderAttendance();
+  }
+
+  if (section === "assignments") {
+    content.innerHTML = `
+      <h2>مدیریت تکالیف</h2>
+
+      <form class="staff-form" onsubmit="addAssignment(event)">
+        <label>عنوان تکلیف</label>
+        <input id="assignmentTitle" required>
+
+        <label>درس</label>
+        <input id="assignmentSubject" required>
+
+        <label>مهلت انجام</label>
+        <input id="assignmentDeadline" placeholder="۱۴۰۵/۱۰/۲۵" required>
+
+        <button type="submit">افزودن تکلیف</button>
+      </form>
+
+      <div id="assignmentsList"></div>
+    `;
+
+    renderAssignments();
+  }
+
+  if (section === "live") {
+    content.innerHTML = `
+      <h2>مدیریت کلاس آنلاین</h2>
+
+      <div class="card">
+        <p>اتاق ثابت کلاس آنلاین دیجیتال سامبا</p>
+        <label>
+          <input type="checkbox" id="allowMic"
+            ${livePermissions.microphone ? "checked" : ""}
+            onchange="setLivePermission('microphone', this.checked)">
+          اجازه میکروفون
+        </label>
+
+        <label>
+          <input type="checkbox" id="allowBoard"
+            ${livePermissions.board ? "checked" : ""}
+            onchange="setLivePermission('board', this.checked)">
+          اجازه استفاده از تخته
+        </label>
+
+        <button onclick="openLiveForStaff('teacher')">
+          ورود به کلاس آنلاین
+        </button>
+      </div>
+    `;
+  }
+}
+
+function showClassStudents(className) {
+  const list = students.filter(s => s.className === className);
+
+  const content = el("teacherContent");
+  if (!content) return;
+
+  content.innerHTML = `
+    <h2>دانش‌آموزان کلاس ${safeText(className)}</h2>
+    <button onclick="teacherSection('classes')">بازگشت</button>
+    <div class="cards">
+      ${list.map(s => `
+        <div class="card">
+          <h3>${safeText(s.name)}</h3>
+          <p>کد: ${safeText(s.id)}</p>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+function addGrade(event) {
+  event.preventDefault();
+
+  const studentId = el("gradeStudent").value;
+  const student = students.find(s => s.id === studentId);
+
+  if (!student) return alert("دانش‌آموز پیدا نشد.");
+
+  if (student.className !== el("gradeClass").value) {
+    return alert("دانش‌آموز انتخاب‌شده متعلق به این کلاس نیست.");
+  }
+
+  const grade = Number(el("gradeValue").value);
+
+  if (grade < 0 || grade > 20) {
+    return alert("نمره باید بین صفر تا بیست باشد.");
+  }
+
+  grades.push({
+    studentId,
+    studentName: student.name,
+    className: student.className,
+    subject: el("gradeSubject").value.trim(),
+    value: grade
+  });
+
+  saveHakimData();
   el("gradeSubject").value = "";
   el("gradeValue").value = "";
 
-  renderTeacherLists();
-  alert("نمره ثبت شد.");
+  renderGrades();
+  alert("نمره با موفقیت ثبت شد.");
 }
 
-function addAssignment() {
-  const title = el("assignmentTitle").value.trim();
-  const subject = el("assignmentSubject").value.trim();
-  const deadline = el("assignmentDeadline").value.trim();
+function renderGrades() {
+  const list = el("gradesList");
+  if (!list) return;
 
-  if (!title || !subject) {
-    alert("عنوان تکلیف و نام درس را وارد کنید.");
-    return;
-  }
-
-  const assignments = getStoredData("hakim_assignments");
-
-  assignments.push({
-    title,
-    subject,
-    deadline
-  });
-
-  saveStoredData("hakim_assignments", assignments);
-
-  el("assignmentTitle").value = "";
-  el("assignmentSubject").value = "";
-  el("assignmentDeadline").value = "";
-
-  renderTeacherLists();
-  alert("تکلیف ثبت شد.");
+  list.innerHTML = `
+    <h3>نمرات ثبت‌شده</h3>
+    <table>
+      <thead>
+        <tr><th>دانش‌آموز</th><th>درس</th><th>نمره</th></tr>
+      </thead>
+      <tbody>
+        ${grades.map(g => `
+          <tr>
+            <td>${safeText(g.studentName)}</td>
+            <td>${safeText(g.subject)}</td>
+            <td>${safeText(g.value)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
 }
 
-function addAttendance() {
-  const student = el("attendanceStudent").value.trim();
-  const status = el("attendanceStatus").value;
+function addAttendance(event) {
+  event.preventDefault();
 
-  if (!student) {
-    alert("نام دانش‌آموز را وارد کنید.");
-    return;
+  const studentId = el("attendanceStudent").value;
+  const student = students.find(s => s.id === studentId);
+
+  if (!student) return alert("دانش‌آموز پیدا نشد.");
+
+  if (student.className !== el("attendanceClass").value) {
+    return alert("دانش‌آموز انتخاب‌شده متعلق به این کلاس نیست.");
   }
 
-  const records = getStoredData("hakim_attendance");
-
-  records.push({
-    student,
-    status,
+  attendanceRecords.push({
+    studentId,
+    studentName: student.name,
+    className: student.className,
+    status: el("attendanceStatus").value,
     date: new Date().toLocaleDateString("fa-IR")
   });
 
-  saveStoredData("hakim_attendance", records);
+  saveHakimData();
+  renderAttendance();
 
-  el("attendanceStudent").value = "";
-
-  renderTeacherLists();
-  alert("وضعیت حضور و غیاب ثبت شد.");
+  alert("حضور و غیاب ثبت شد.");
 }
 
-function renderTeacherLists() {
-  if (!el("teacherGradeList")) return;
+function renderAttendance() {
+  const list = el("attendanceList");
+  if (!list) return;
 
-  const grades = getStoredData("hakim_grades");
-  const assignments = getStoredData("hakim_assignments");
-  const attendance = getStoredData("hakim_attendance");
+  const labels = {
+    present: "حاضر",
+    absent: "غایب",
+    late: "تأخیر"
+  };
 
-  el("teacherGradeList").innerHTML = grades.map(item => `
-    <article class="item">
-      <strong>${escapeHTML(item.student)}</strong>
-      <p>${escapeHTML(item.subject)} - نمره: ${item.value}</p>
-    </article>
-  `).join("");
-
-  el("teacherAssignmentList").innerHTML = assignments.map(item => `
-    <article class="item">
-      <strong>${escapeHTML(item.title)}</strong>
-      <p>${escapeHTML(item.subject)}</p>
-      <small>مهلت: ${escapeHTML(item.deadline || "تعیین نشده")}</small>
-    </article>
-  `).join("");
-
-  el("teacherAttendanceList").innerHTML = attendance.map(item => `
-    <article class="item">
-      <strong>${escapeHTML(item.student)}</strong>
-      <p>${escapeHTML(item.status)} - ${escapeHTML(item.date)}</p>
-    </article>
-  `).join("");
+  list.innerHTML = `
+    <h3>گزارش حضور و غیاب</h3>
+    <table>
+      <thead>
+        <tr><th>دانش‌آموز</th><th>کلاس</th><th>وضعیت</th><th>تاریخ</th></tr>
+      </thead>
+      <tbody>
+        ${attendanceRecords.map(a => `
+          <tr>
+            <td>${safeText(a.studentName)}</td>
+            <td>${safeText(a.className)}</td>
+            <td>${labels[a.status] || "نامشخص"}</td>
+            <td>${safeText(a.date)}</td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
 }
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+function addAssignment(event) {
+  event.preventDefault();
+
+  assignments.push({
+    title: el("assignmentTitle").value.trim(),
+    subject: el("assignmentSubject").value.trim(),
+    type: "تکلیف",
+    deadline: el("assignmentDeadline").value.trim()
+  });
+
+  saveHakimData();
+  renderAssignments();
+
+  alert("تکلیف اضافه شد.");
 }
 
-/* =====================================
-   DIGITAL SAMBA
-   Room is activated manually on its site.
-===================================== */
+function renderAssignments() {
+  const list = el("assignmentsList");
+  if (!list) return;
 
-async function connectDigitalSamba() {
-  // Demo student/admin accounts cannot receive
-  // secure private-room tokens.
-  if (currentRole !== "teacher") {
-    alert(
-      "ورود به اتاق خصوصی برای حساب‌های آزمایشی دانش‌آموز و مدیر فعال نیست. برای این کار باید حساب واقعی و احراز هویت امن ساخته شود."
-    );
+  list.innerHTML = `
+    <h3>فهرست تکالیف</h3>
+    ${assignments.map(a => `
+      <div class="card">
+        <h3>${safeText(a.title)}</h3>
+        <p>درس: ${safeText(a.subject)}</p>
+        <p>مهلت: ${safeText(a.deadline)}</p>
+      </div>
+    `).join("")}
+  `;
+}
+
+function setLivePermission(permission, enabled) {
+  if (!["microphone", "board"].includes(permission)) return;
+
+  livePermissions[permission] = Boolean(enabled);
+}
+
+/* =========================================
+   ADMIN PANEL
+========================================= */
+
+function showAdminPanel() {
+  hideStaffPanels();
+
+  const panel = document.createElement("section");
+  panel.id = "adminDashboard";
+  panel.className = "staff-dashboard";
+
+  panel.innerHTML = `
+    <div class="dashboard-header">
+      <div>
+        <h1>پنل مدیریت</h1>
+        <p>مدیریت مدرسه حکیم</p>
+      </div>
+      <button onclick="logout()">خروج</button>
+    </div>
+
+    <div class="dashboard-content">
+      <nav class="staff-nav">
+        <button onclick="adminSection('home')">داشبورد</button>
+        <button onclick="adminSection('users')">کاربران</button>
+        <button onclick="adminSection('classes')">کلاس‌ها</button>
+        <button onclick="adminSection('records')">گزارش‌ها</button>
+        <button onclick="adminSection('live')">کلاس آنلاین</button>
+      </nav>
+
+      <div id="adminContent"></div>
+    </div>
+  `;
+
+  document.querySelector(".main").appendChild(panel);
+
+  adminSection("home");
+}
+
+function adminSection(section) {
+  const content = el("adminContent");
+  if (!content) return;
+
+  if (section === "home") {
+    content.innerHTML = `
+      <h2>داشبورد مدیریت</h2>
+      <div class="cards">
+        <div class="card"><h3>${students.length}</h3><p>دانش‌آموزان</p></div>
+        <div class="card"><h3>${classes.length}</h3><p>کلاس‌ها</p></div>
+        <div class="card"><h3>${grades.length}</h3><p>نمرات ثبت‌شده</p></div>
+        <div class="card"><h3>${attendanceRecords.length}</h3><p>سوابق حضور و غیاب</p></div>
+      </div>
+    `;
+  }
+
+  if (section === "users") {
+    content.innerHTML = `
+      <h2>مدیریت کاربران</h2>
+      <table>
+        <thead>
+          <tr><th>نام</th><th>کد</th><th>کلاس</th></tr>
+        </thead>
+        <tbody>
+          ${students.map(s => `
+            <tr>
+              <td>${safeText(s.name)}</td>
+              <td>${safeText(s.id)}</td>
+              <td>${safeText(s.className)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+  }
+
+  if (section === "classes") {
+    content.innerHTML = `
+      <h2>مدیریت کلاس‌ها</h2>
+
+      <form class="staff-form" onsubmit="addClass(event)">
+        <label>نام کلاس جدید</label>
+        <input id="newClassName" placeholder="مثلاً ۸۰۴" required>
+        <button type="submit">افزودن کلاس</button>
+      </form>
+
+      <div class="cards">
+        ${classes.map(c => `
+          <div class="card">
+            <h3>کلاس ${safeText(c)}</h3>
+            <p>دانش‌آموزان:
+              ${students.filter(s => s.className === c).length}
+            </p>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
+
+  if (section === "records") {
+    content.innerHTML = `
+      <h2>گزارش‌های مدرسه</h2>
+      <div class="cards">
+        <div class="card"><h3>${grades.length}</h3><p>نمرات</p></div>
+        <div class="card"><h3>${attendanceRecords.length}</h3><p>سوابق حضور و غیاب</p></div>
+        <div class="card"><h3>${assignments.length}</h3><p>تکالیف</p></div>
+      </div>
+    `;
+  }
+
+  if (section === "live") {
+    content.innerHTML = `
+      <h2>مدیریت کلاس آنلاین</h2>
+      <div class="card">
+        <p>ورود به اتاق ثابت کلاس دیجیتال سامبا</p>
+        <button onclick="openLiveForStaff('admin')">
+          ورود به کلاس آنلاین
+        </button>
+      </div>
+    `;
+  }
+}
+
+function addClass(event) {
+  event.preventDefault();
+
+  const name = el("newClassName").value.trim();
+
+  if (!name) return;
+
+  if (classes.includes(name)) {
+    alert("این کلاس قبلاً ثبت شده است.");
     return;
   }
 
-  const newWindow = window.open("about:blank", "_blank");
+  classes.push(name);
+  saveHakimData();
 
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error || !data.session) {
-      throw new Error("لطفاً دوباره وارد حساب دبیر شوید.");
-    }
-
-    const response = await fetch(TOKEN_FUNCTION_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "apikey": SUPABASE_KEY,
-        "Authorization": `Bearer ${data.session.access_token}`
-      },
-      body: JSON.stringify({})
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.link) {
-      throw new Error(
-        result.error || "ساخت لینک ورود ناموفق بود."
-      );
-    }
-
-    if (newWindow) {
-      newWindow.location.href = result.link;
-    } else {
-      window.location.href = result.link;
-    }
-
-  } catch (error) {
-    if (newWindow) newWindow.close();
-
-    console.error(error);
-
-    alert(error.message || "ورود به کلاس ناموفق بود.");
-  }
+  adminSection("classes");
+  alert("کلاس جدید اضافه شد.");
 }
 
-/* =====================================
-   INITIAL SETUP
-===================================== */
+/* =========================================
+   LIVE CLASS
+========================================= */
 
-document.addEventListener("DOMContentLoaded", () => {
-  hideAll();
-  el("roleSection").hidden = false;
+function openLiveForStaff(role) {
+  if (role !== "teacher" && role !== "admin") return;
+
+  currentRole = role;
+
+  hideStaffPanels();
+
+  el("studentDashboard").hidden = false;
+  showStudentPage("live");
+}
+
+function connectDigitalSamba() {
+  const roomUrl = "https://123321wq.digitalsamba.com/hakim-live";
+
+  window.open(roomUrl, "_blank", "noopener,noreferrer");
+}
+
+/* =========================================
+   LIVE CHAT
+========================================= */
+
+function sendLiveMessage(event) {
+  event.preventDefault();
+
+  const input = el("chatInput");
+  const messages = el("chatMessages");
+
+  if (!input || !messages) return;
+
+  const message = input.value.trim();
+  if (!message) return;
+
+  const item = document.createElement("div");
+  item.className = "chat-message";
+
+  const name = document.createElement("strong");
+  name.textContent = currentRole === "teacher"
+    ? "دبیر"
+    : currentRole === "admin"
+      ? "مدیر"
+      : "دانش‌آموز";
+
+  const text = document.createElement("p");
+  text.textContent = message;
+
+  item.appendChild(name);
+  item.appendChild(text);
+
+  messages.appendChild(item);
+  input.value = "";
+
+  messages.scrollTop = messages.scrollHeight;
+}
+
+/* =========================================
+   SMART BOARD
+========================================= */
+
+function initializeBoard() {
+  const canvas = el("liveBoard");
+
+  if (!canvas || boardInitialized) return;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.lineWidth = 3;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#17263D";
+
+  function getPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+
+    const touch = event.touches ? event.touches[0] : event;
+
+    return {
+      x: (touch.clientX - rect.left) * canvas.width / rect.width,
+      y: (touch.clientY - rect.top) * canvas.height / rect.height
+    };
+  }
+
+  function startDrawing(event) {
+    event.preventDefault();
+    boardDrawing = true;
+
+    const position = getPosition(event);
+
+    ctx.beginPath();
+    ctx.moveTo(position.x, position.y);
+  }
+
+  function draw(event) {
+    if (!boardDrawing) return;
+
+    event.preventDefault();
+
+    const position = getPosition(event);
+
+    ctx.lineTo(position.x, position.y);
+    ctx.stroke();
+  }
+
+  function stopDrawing() {
+    boardDrawing = false;
+    ctx.closePath();
+  }
+
+  canvas.addEventListener("mousedown", startDrawing);
+  canvas.addEventListener("mousemove", draw);
+  canvas.addEventListener("mouseup", stopDrawing);
+  canvas.addEventListener("mouseleave", stopDrawing);
+
+  canvas.addEventListener("touchstart", startDrawing, { passive: false });
+  canvas.addEventListener("touchmove", draw, { passive: false });
+  canvas.addEventListener("touchend", stopDrawing);
+
+  boardInitialized = true;
+}
+
+function clearBoard() {
+  const canvas = el("liveBoard");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+
+/* =========================================
+   STARTUP
+========================================= */
+
+document.addEventListener("DOMContentLoaded", function () {
+  loadHakimData();
+  updateHomeworkStats();
 });
