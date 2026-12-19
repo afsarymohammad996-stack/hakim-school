@@ -4,12 +4,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d14">
   <title>دبیرستان حکیم</title>
+
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+
+  <script src="script.js" defer></script>
 </head>
+
 <body>
 
+<!-- صفحه ورود -->
 <section id="loginPage" class="login-page">
   <div class="login-card">
     <div class="school-logo">ح</div>
@@ -24,26 +36,41 @@
 
     <div id="loginSection" hidden>
       <h3 id="loginTitle">ورود</h3>
+
       <input id="username" placeholder="نام کاربری">
       <input id="password" type="password" placeholder="رمز عبور">
+
       <p id="loginError" class="error"></p>
+
       <button onclick="login()">ورود به سامانه</button>
       <button class="secondary" onclick="backToRoles()">بازگشت</button>
     </div>
+
     <small>سامانه آموزشی دبیرستان حکیم</small>
   </div>
 </section>
 
+
+<!-- محیط اصلی -->
 <div id="dashboard" class="app" hidden>
+
+  <!-- منوی کناری -->
   <aside id="sidebar" class="sidebar">
+
     <div class="side-brand">
       <div class="small-logo">ح</div>
-      <div><b>دبیرستان حکیم</b><small>سامانه آموزشی</small></div>
+      <div>
+        <b>دبیرستان حکیم</b>
+        <small>سامانه آموزشی</small>
+      </div>
     </div>
 
     <div class="user-box">
       <div class="avatar" id="userAvatar">ح</div>
-      <div><b id="userName">کاربر</b><small id="userRole">نقش</small></div>
+      <div>
+        <b id="userName">کاربر</b>
+        <small id="userRole">نقش</small>
+      </div>
     </div>
 
     <nav>
@@ -56,112 +83,247 @@
       <button class="nav-link" data-page="attendance" onclick="openPage('attendance')">📋 حضور و غیاب</button>
       <button class="nav-link" data-page="live" onclick="openPage('live')">🎥 حکیم لایو</button>
     </nav>
-    <button class="logout" onclick="logout()">خروج از حساب</button>
+
+    <button class="logout-btn" onclick="logout()">🚪 خروج از حساب</button>
+
   </aside>
 
+
+  <!-- محتوای اصلی -->
   <main class="main-content">
+
     <header class="topbar">
-      <button class="menu-button" onclick="toggleSidebar()">☰</button>
-      <div><b id="pageTitle">داشبورد</b><small>سامانه آموزشی دبیرستان حکیم</small></div>
-      <span class="online">● آنلاین</span>
+      <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+      <div>
+        <h2 id="pageTitle">داشبورد</h2>
+        <small>سامانه هوشمند دبیرستان حکیم</small>
+      </div>
+
+      <div class="topbar-user" id="topbarUser">حکیم</div>
     </header>
 
+
+    <!-- داشبورد -->
     <section id="page-home" class="page">
-      <div class="welcome">
-        <div>
-          <h2>سلام، <span id="welcomeName">کاربر</span> 👋</h2>
-          <p>به پنل آموزشی دبیرستان حکیم خوش آمدی.</p>
-        </div>
-        <div class="welcome-mark">حکیم</div>
+
+      <div class="welcome-card">
+        <h2>خوش آمدید، <span id="welcomeName">کاربر</span> 👋</h2>
+        <p>به سامانه آموزشی دبیرستان حکیم خوش آمدید.</p>
       </div>
 
       <div class="stats-grid">
-        <button class="stat-card" onclick="openPage('classes')"><span>🏫</span><b id="statClasses">۳</b><small>کلاس‌ها</small></button>
-        <button class="stat-card" onclick="openPage('homework')"><span>📝</span><b id="statHomework">۰</b><small>تکالیف</small></button>
-        <button class="stat-card" onclick="openPage('exams')"><span>📚</span><b id="statExams">۰</b><small>آزمون‌ها</small></button>
-        <button class="stat-card" onclick="openPage('attendance')"><span>📋</span><b id="statAttendance">۰</b><small>موارد حضور و غیاب</small></button>
+
+        <div class="stat-card">
+          <span>🏫</span>
+          <h3 id="statClasses">۳</h3>
+          <p>کلاس‌ها</p>
+          <button onclick="openPage('classes')">مشاهده کلاس‌ها</button>
+        </div>
+
+        <div class="stat-card">
+          <span>📝</span>
+          <h3 id="statHomework">۰</h3>
+          <p>تکالیف ثبت‌شده</p>
+          <button onclick="openPage('homework')">مشاهده تکالیف</button>
+        </div>
+
+        <div class="stat-card">
+          <span>📚</span>
+          <h3 id="statExams">۰</h3>
+          <p>آزمون‌ها</p>
+          <button onclick="openPage('exams')">مشاهده آزمون‌ها</button>
+        </div>
+
+        <div class="stat-card">
+          <span>📋</span>
+          <h3 id="statAttendance">۰</h3>
+          <p>سوابق حضور و غیاب</p>
+          <button onclick="openPage('attendance')">مشاهده وضعیت</button>
+        </div>
+
       </div>
 
       <div class="panel">
-        <div class="panel-heading"><h3>دسترسی سریع</h3></div>
-        <div class="quick-grid">
-          <button onclick="openPage('grades')">📊 مشاهده کارنامه</button>
+        <div class="panel-heading">
+          <h3>دسترسی سریع</h3>
+        </div>
+
+        <div class="quick-actions">
           <button onclick="openPage('schedule')">📅 برنامه هفتگی</button>
+          <button onclick="openPage('grades')">📊 کارنامه</button>
           <button onclick="openPage('homework')">📝 تکالیف</button>
-          <button onclick="openPage('live')">🎥 حکیم لایو</button>
+          <button onclick="openPage('live')">🎥 کلاس آنلاین</button>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-heading"><h3>اطلاعیه‌ها</h3></div>
-        <p class="muted">به سامانه آموزشی دبیرستان حکیم خوش آمدید.</p>
-      </div>
     </section>
 
+
+    <!-- کلاس ها -->
     <section id="page-classes" class="page" hidden>
-      <div class="page-heading"><div><h2>کلاس‌ها</h2><p>مدیریت و مشاهده دانش‌آموزان کلاس‌ها</p></div></div>
-      <div id="classList" class="class-grid"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>کلاس‌های دبیرستان حکیم</h3>
+        </div>
+
+        <p class="muted">برای مشاهده فهرست دانش‌آموزان روی کلاس موردنظر بزنید.</p>
+
+        <div id="classList" class="class-grid"></div>
+      </div>
+
       <div id="classDetails" class="panel" hidden>
-        <div class="panel-heading"><h3 id="classTitle">دانش‌آموزان کلاس</h3><button class="secondary small-btn" onclick="closeClass()">بازگشت به کلاس‌ها</button></div>
+        <div class="panel-heading">
+          <h3 id="classTitle">دانش‌آموزان کلاس</h3>
+          <button class="secondary" onclick="closeClass()">بستن</button>
+        </div>
+
         <div id="studentList"></div>
       </div>
+
     </section>
 
+
+    <!-- برنامه هفتگی -->
     <section id="page-schedule" class="page" hidden>
-      <div class="page-heading"><div><h2>برنامه هفتگی</h2><p>برنامه درسی مدرسه</p></div></div>
-      <div id="scheduleContent" class="panel"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>برنامه هفتگی کلاس‌ها</h3>
+        </div>
+
+        <div id="scheduleContent"></div>
+      </div>
+
     </section>
 
+
+    <!-- تکالیف -->
     <section id="page-homework" class="page" hidden>
-      <div class="page-heading"><div><h2>تکالیف</h2><p>لیست تکالیف درسی</p></div><button id="addHomeworkBtn" onclick="openForm('homework')">＋ تکلیف جدید</button></div>
-      <div id="homeworkList" class="panel"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>تکالیف دانش‌آموزان</h3>
+          <button id="addHomeworkBtn" onclick="openForm('homework')">＋ ثبت تکلیف</button>
+        </div>
+
+        <div id="homeworkList"></div>
+      </div>
+
     </section>
 
+
+    <!-- آزمون ها -->
     <section id="page-exams" class="page" hidden>
-      <div class="page-heading"><div><h2>آزمون‌ها</h2><p>برنامه و اطلاعات آزمون‌ها</p></div><button id="addExamBtn" onclick="openForm('exams')">＋ آزمون جدید</button></div>
-      <div id="examList" class="panel"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>آزمون‌ها</h3>
+          <button id="addExamBtn" onclick="openForm('exams')">＋ ثبت آزمون</button>
+        </div>
+
+        <div id="examList"></div>
+      </div>
+
     </section>
 
+
+    <!-- کارنامه و نمرات -->
     <section id="page-grades" class="page" hidden>
-      <div class="page-heading"><div><h2>کارنامه و نمرات</h2><p>مشاهده و ثبت نمرات دانش‌آموزان</p></div><button id="addGradeBtn" onclick="openForm('grades')">＋ ثبت نمره</button></div>
-      <div id="gradeList" class="panel"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>کارنامه و نمرات</h3>
+          <button id="addGradeBtn" onclick="openForm('grades')">＋ ثبت نمره</button>
+        </div>
+
+        <div id="gradeList"></div>
+      </div>
+
     </section>
 
+
+    <!-- حضور و غیاب -->
     <section id="page-attendance" class="page" hidden>
-      <div class="page-heading"><div><h2>حضور و غیاب</h2><p>وضعیت حضور دانش‌آموزان</p></div><button id="addAttendanceBtn" onclick="openForm('attendance')">＋ ثبت حضور و غیاب</button></div>
-      <div id="attendanceList" class="panel"></div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <h3>حضور و غیاب</h3>
+          <button id="addAttendanceBtn" onclick="openForm('attendance')">＋ ثبت حضور و غیاب</button>
+        </div>
+
+        <div id="attendanceList"></div>
+      </div>
+
     </section>
 
+
+    <!-- حکیم لایو -->
     <section id="page-live" class="page" hidden>
-      <div class="page-heading">
-        <div><h2>حکیم لایو</h2><p>کلاس آنلاین دبیرستان حکیم</p></div>
-      </div>
+
       <div class="panel live-panel">
-        <h3>🏫 کلاس آنلاین هشتم</h3>
-        <p id="liveMessage" class="muted">برای ورود به کلاس روی دکمه زیر بزن.</p>
-        <button id="joinClassBtn" onclick="startOnlineClass()">🎥 ورود به کلاس آنلاین</button>
+
+        <div class="panel-heading">
+          <h3>🎥 حکیم لایو | کلاس آنلاین</h3>
+        </div>
+
+        <div class="live-intro">
+          <h3>کلاس آنلاین دبیرستان حکیم</h3>
+          <p>
+            برای ورود به کلاس آنلاین روی دکمه زیر بزنید.
+            پس از اتصال، می‌توانید دوربین و میکروفون خود را فعال کنید.
+          </p>
+        </div>
+
+        <p id="liveMessage" class="muted">
+          هنوز وارد کلاس آنلاین نشده‌اید.
+        </p>
+
+        <button id="joinClassBtn" onclick="startOnlineClass()">
+          🎥 ورود به کلاس آنلاین
+        </button>
+
+        <button id="leaveClassBtn" class="secondary" onclick="leaveOnlineClass()" hidden>
+          خروج از کلاس
+        </button>
+
         <div id="jitsiContainer" class="jitsi-container"></div>
-        <button id="leaveClassBtn" class="danger leave-class-btn" onclick="leaveOnlineClass()" hidden>خروج از کلاس</button>
+
       </div>
+
     </section>
 
-    <footer>© دبیرستان حکیم | سامانه آموزشی</footer>
+
   </main>
+
 </div>
 
+
+<!-- پنجره ثبت اطلاعات -->
 <div id="modal" class="modal" hidden>
-  <div class="modal-card">
-    <div class="panel-heading"><h3 id="modalTitle">ثبت اطلاعات</h3><button class="close-btn" onclick="closeModal()">✕</button></div>
+
+  <div class="modal-content">
+
+    <div class="panel-heading">
+      <h3 id="modalTitle">ثبت اطلاعات</h3>
+      <button class="secondary" type="button" onclick="closeModal()">✕</button>
+    </div>
+
     <form id="dataForm" onsubmit="saveForm(event)">
+
       <div id="formFields"></div>
+
       <div class="form-actions">
         <button type="submit">ذخیره اطلاعات</button>
         <button type="button" class="secondary" onclick="closeModal()">انصراف</button>
       </div>
+
     </form>
+
   </div>
+
 </div>
 
-<script src="script.js"></script>
 </body>
 </html>
