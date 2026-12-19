@@ -1,251 +1,409 @@
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+/* =====================================
+   HAKIM SCHOOL - MAIN SCRIPT
+===================================== */
 
-:root {
-  --bg: #080d14;
-  --panel: #101a28;
-  --panel2: #17263d;
-  --blue: #2878d0;
-  --blue2: #3998f5;
-  --text: #f4f7fb;
-  --muted: #a7b5c8;
-  --border: #26374e;
-  --green: #27ae80;
-  --red: #df5965;
+let selectedRole = "";
+let currentRole = "";
+
+const SUPABASE_URL = "https://hyetxihayjtzkddfqoba.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ULGV5ssG4ukFovnWJD6e_g_yGR3dyyr";
+
+const TEACHER_UID = "b37e4fa3-7d75-461a-a663-408d91f1f03e";
+
+const TOKEN_FUNCTION_URL =
+  "https://hyetxihayjtzkddfqoba.supabase.co/functions/v1/digital-samba-token";
+
+const ROOM_URL = "https://123321wq.digitalsamba.com/hakim-live";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const demoAccounts = {
+  student: {
+    username: "student",
+    password: "Hakim1407"
+  },
+  admin: {
+    username: "admin",
+    password: "Hakim1405"
+  }
+};
+
+function el(id) {
+  return document.getElementById(id);
 }
 
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'Vazirmatn', sans-serif;
-  line-height: 1.8;
+function hideAll() {
+  [
+    "roleSection",
+    "loginSection",
+    "studentDashboard",
+    "teacherDashboard",
+    "adminDashboard"
+  ].forEach(id => {
+    el(id).hidden = true;
+  });
 }
 
-button, input, select { font: inherit; }
-button { cursor: pointer; }
+function showLogin(role) {
+  selectedRole = role;
+  hideAll();
 
-.header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px max(5%, calc((100% - 1150px) / 2));
-  background: #0e1928;
-  border-bottom: 1px solid var(--border);
+  el("loginSection").hidden = false;
+
+  const titles = {
+    student: "ورود دانش‌آموز",
+    teacher: "ورود دبیر",
+    admin: "ورود مدیر"
+  };
+
+  el("loginTitle").textContent = titles[role];
+  el("message").textContent = "";
+  el("username").value = "";
+  el("password").value = "";
 }
 
-.logo {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  background: var(--blue);
-  font-size: 20px;
-  font-weight: 800;
+function backToRoles() {
+  hideAll();
+  el("roleSection").hidden = false;
+  selectedRole = "";
 }
 
-.header h1 { margin: 0; font-size: 19px; letter-spacing: 1px; }
-.header p { margin: 0; color: var(--muted); font-size: 12px; }
+async function login(event) {
+  event.preventDefault();
 
-main { width: min(1100px, 92%); margin: 28px auto 60px; }
+  const username = el("username").value.trim();
+  const password = el("password").value;
 
-.hero {
-  padding: 35px 28px;
-  margin-bottom: 24px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: linear-gradient(120deg, #172c48, #102035);
-  text-align: center;
+  el("message").textContent = "در حال بررسی اطلاعات...";
+
+  try {
+    if (selectedRole === "student") {
+      if (
+        username === demoAccounts.student.username &&
+        password === demoAccounts.student.password
+      ) {
+        currentRole = "student";
+        openDashboard("student");
+        return;
+      }
+
+      throw new Error("نام کاربری یا رمز دانش‌آموز اشتباه است.");
+    }
+
+    if (selectedRole === "admin") {
+      if (
+        username === demoAccounts.admin.username &&
+        password === demoAccounts.admin.password
+      ) {
+        currentRole = "admin";
+        openDashboard("admin");
+        return;
+      }
+
+      throw new Error("نام کاربری یا رمز مدیر اشتباه است.");
+    }
+
+    if (selectedRole === "teacher") {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: username,
+          password: password
+        });
+
+      if (error) {
+        throw new Error("ایمیل یا رمز دبیر اشتباه است.");
+      }
+
+      if (!data.user || data.user.id !== TEACHER_UID) {
+        await supabaseClient.auth.signOut();
+        throw new Error("این حساب اجازه ورود به پنل دبیر را ندارد.");
+      }
+
+      currentRole = "teacher";
+      openDashboard("teacher");
+    }
+
+  } catch (error) {
+    el("message").textContent =
+      error.message || "ورود ناموفق بود.";
+  }
 }
 
-.hero-tag {
-  display: inline-block;
-  padding: 3px 14px;
-  border-radius: 20px;
-  background: #2878d033;
-  color: #85c1ff;
-  font-size: 12px;
+function openDashboard(role) {
+  hideAll();
+
+  currentRole = role;
+
+  const dashboard = {
+    student: "studentDashboard",
+    teacher: "teacherDashboard",
+    admin: "adminDashboard"
+  };
+
+  el(dashboard[role]).hidden = false;
+
+  if (role === "teacher") {
+    renderTeacherLists();
+  }
 }
 
-.hero h2 { margin: 12px 0 4px; font-size: 27px; }
-.hero p { margin: 0; color: var(--muted); }
+async function logout() {
+  if (currentRole === "teacher") {
+    await supabaseClient.auth.signOut();
+  }
 
-.panel, .dashboard {
-  padding: 25px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 20px;
+  currentRole = "";
+  selectedRole = "";
+
+  hideAll();
+  el("roleSection").hidden = false;
 }
 
-.panel h2 { margin-top: 0; }
+/* =====================================
+   STUDENT PAGES
+===================================== */
 
-.role-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
+function showStudentPage(page, button) {
+  document.querySelectorAll("#studentDashboard .page")
+    .forEach(item => item.hidden = true);
+
+  const target = el("student-" + page);
+
+  if (target) target.hidden = false;
+
+  document.querySelectorAll("#studentDashboard .tabs button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  if (button) button.classList.add("active");
 }
 
-.role-card {
-  min-height: 145px;
-  padding: 20px 12px;
-  color: var(--text);
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  transition: .2s;
+/* =====================================
+   TEACHER AND ADMIN PAGES
+===================================== */
+
+function showStaffPage(role, page, button) {
+  const dashboard = el(role + "Dashboard");
+
+  dashboard.querySelectorAll(".page")
+    .forEach(item => item.hidden = true);
+
+  const target = el(role + "-" + page);
+
+  if (target) target.hidden = false;
+
+  dashboard.querySelectorAll(".tabs button")
+    .forEach(btn => btn.classList.remove("active"));
+
+  if (button) button.classList.add("active");
+
+  if (role === "teacher") {
+    renderTeacherLists();
+  }
 }
 
-.role-card:hover {
-  border-color: var(--blue2);
-  transform: translateY(-3px);
+/* =====================================
+   LOCAL DATA
+===================================== */
+
+function getStoredData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
 }
 
-.role-card span { display: block; font-size: 27px; }
-.role-card strong { display: block; font-size: 17px; }
-.role-card small { color: var(--muted); }
-
-.login-panel { max-width: 470px; margin: auto; }
-.login-panel form { display: flex; flex-direction: column; gap: 10px; }
-.login-panel label { margin-top: 8px; color: var(--muted); }
-
-input, select {
-  width: 100%;
-  min-width: 0;
-  padding: 12px 14px;
-  color: var(--text);
-  background: #0a1320;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  outline: none;
+function saveStoredData(key, data) {
+  localStorage.setItem(key, JSON.stringify(data));
 }
 
-input:focus, select:focus { border-color: var(--blue2); }
-select option { background: var(--panel); }
+function addGrade() {
+  const student = el("gradeStudent").value.trim();
+  const subject = el("gradeSubject").value.trim();
+  const value = Number(el("gradeValue").value);
 
-.primary-button, .logout-button, .back-button {
-  padding: 11px 18px;
-  border: 0;
-  border-radius: 10px;
-  color: white;
-  font-weight: 600;
+  if (!student || !subject || !Number.isFinite(value) ||
+      value < 0 || value > 20) {
+    alert("اطلاعات نمره را درست وارد کنید.");
+    return;
+  }
+
+  const grades = getStoredData("hakim_grades");
+
+  grades.push({
+    student,
+    subject,
+    value
+  });
+
+  saveStoredData("hakim_grades", grades);
+
+  el("gradeStudent").value = "";
+  el("gradeSubject").value = "";
+  el("gradeValue").value = "";
+
+  renderTeacherLists();
+  alert("نمره ثبت شد.");
 }
 
-.primary-button { background: var(--blue); }
-.primary-button:hover { background: var(--blue2); }
-.logout-button { background: #9c3442; }
-.back-button { background: #26374e; margin-bottom: 12px; }
+function addAssignment() {
+  const title = el("assignmentTitle").value.trim();
+  const subject = el("assignmentSubject").value.trim();
+  const deadline = el("assignmentDeadline").value.trim();
 
-.message { min-height: 24px; color: #ff929a; margin: 0; }
-.hint { color: var(--muted); font-size: 13px; }
+  if (!title || !subject) {
+    alert("عنوان تکلیف و نام درس را وارد کنید.");
+    return;
+  }
 
-.dashboard { margin-top: 24px; }
-.dashboard-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 18px;
+  const assignments = getStoredData("hakim_assignments");
+
+  assignments.push({
+    title,
+    subject,
+    deadline
+  });
+
+  saveStoredData("hakim_assignments", assignments);
+
+  el("assignmentTitle").value = "";
+  el("assignmentSubject").value = "";
+  el("assignmentDeadline").value = "";
+
+  renderTeacherLists();
+  alert("تکلیف ثبت شد.");
 }
 
-.dashboard-head h2 { margin: 0; }
-.dashboard-head p { margin: 2px 0 0; color: var(--muted); }
+function addAttendance() {
+  const student = el("attendanceStudent").value.trim();
+  const status = el("attendanceStatus").value;
 
-.tabs {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-bottom: 15px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  if (!student) {
+    alert("نام دانش‌آموز را وارد کنید.");
+    return;
+  }
+
+  const records = getStoredData("hakim_attendance");
+
+  records.push({
+    student,
+    status,
+    date: new Date().toLocaleDateString("fa-IR")
+  });
+
+  saveStoredData("hakim_attendance", records);
+
+  el("attendanceStudent").value = "";
+
+  renderTeacherLists();
+  alert("وضعیت حضور و غیاب ثبت شد.");
 }
 
-.tabs button {
-  padding: 8px 14px;
-  color: var(--muted);
-  background: #17263d;
-  border: 1px solid var(--border);
-  border-radius: 9px;
+function renderTeacherLists() {
+  if (!el("teacherGradeList")) return;
+
+  const grades = getStoredData("hakim_grades");
+  const assignments = getStoredData("hakim_assignments");
+  const attendance = getStoredData("hakim_attendance");
+
+  el("teacherGradeList").innerHTML = grades.map(item => `
+    <article class="item">
+      <strong>${escapeHTML(item.student)}</strong>
+      <p>${escapeHTML(item.subject)} - نمره: ${item.value}</p>
+    </article>
+  `).join("");
+
+  el("teacherAssignmentList").innerHTML = assignments.map(item => `
+    <article class="item">
+      <strong>${escapeHTML(item.title)}</strong>
+      <p>${escapeHTML(item.subject)}</p>
+      <small>مهلت: ${escapeHTML(item.deadline || "تعیین نشده")}</small>
+    </article>
+  `).join("");
+
+  el("teacherAttendanceList").innerHTML = attendance.map(item => `
+    <article class="item">
+      <strong>${escapeHTML(item.student)}</strong>
+      <p>${escapeHTML(item.status)} - ${escapeHTML(item.date)}</p>
+    </article>
+  `).join("");
 }
 
-.tabs button.active, .tabs button:hover {
-  color: white;
-  background: var(--blue);
-  border-color: var(--blue);
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
-.page h3 { margin-top: 0; }
+/* =====================================
+   DIGITAL SAMBA
+   Room is activated manually on its site.
+===================================== */
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 18px 0;
+async function connectDigitalSamba() {
+  // Demo student/admin accounts cannot receive
+  // secure private-room tokens.
+  if (currentRole !== "teacher") {
+    alert(
+      "ورود به اتاق خصوصی برای حساب‌های آزمایشی دانش‌آموز و مدیر فعال نیست. برای این کار باید حساب واقعی و احراز هویت امن ساخته شود."
+    );
+    return;
+  }
+
+  const newWindow = window.open("about:blank", "_blank");
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      throw new Error("لطفاً دوباره وارد حساب دبیر شوید.");
+    }
+
+    const response = await fetch(TOKEN_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${data.session.access_token}`
+      },
+      body: JSON.stringify({})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.link) {
+      throw new Error(
+        result.error || "ساخت لینک ورود ناموفق بود."
+      );
+    }
+
+    if (newWindow) {
+      newWindow.location.href = result.link;
+    } else {
+      window.location.href = result.link;
+    }
+
+  } catch (error) {
+    if (newWindow) newWindow.close();
+
+    console.error(error);
+
+    alert(error.message || "ورود به کلاس ناموفق بود.");
+  }
 }
 
-.stat {
-  padding: 18px;
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  text-align: center;
-}
+/* =====================================
+   INITIAL SETUP
+===================================== */
 
-.stat span, .stat strong, .stat small { display: block; }
-.stat span { font-size: 24px; }
-.stat strong { font-size: 23px; }
-.stat small { color: var(--muted); }
-
-.notice, .item {
-  padding: 15px;
-  margin: 12px 0;
-  background: var(--panel2);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-}
-
-.notice p, .item p { margin: 4px 0; }
-.item small { color: var(--muted); }
-
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; min-width: 420px; }
-th, td { padding: 12px; text-align: right; border-bottom: 1px solid var(--border); }
-th { color: #8fc6ff; background: #17263d; }
-
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-footer {
-  padding: 20px;
-  color: var(--muted);
-  text-align: center;
-  border-top: 1px solid var(--border);
-  font-size: 12px;
-}
-
-[hidden] { display: none !important; }
-
-@media (max-width: 700px) {
-  main { width: 94%; margin-top: 18px; }
-  .hero { padding: 25px 15px; }
-  .hero h2 { font-size: 21px; }
-  .panel, .dashboard { padding: 17px; }
-  .role-grid { grid-template-columns: 1fr; }
-  .role-card { min-height: 105px; }
-  .stats { grid-template-columns: 1fr; }
-  .dashboard-head { align-items: flex-start; }
-  .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tabs button { font-size: 12px; padding: 8px 5px; }
-  .form-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 380px) {
-  .header h1 { font-size: 16px; }
-  .logo { width: 44px; height: 44px; }
-  .dashboard-head h2 { font-size: 18px; }
-}
+document.addEventListener("DOMContentLoaded", () => {
+  hideAll();
+  el("roleSection").hidden = false;
+});
