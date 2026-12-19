@@ -1089,3 +1089,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (el("micButton")) el("micButton").disabled = true;
   if (el("cameraButton")) el("cameraButton").disabled = true;
 });
+
+
+
+/* =========================================
+   DIGITAL SAMBA - HAKIM LIVE
+========================================= */
+
+function connectDigitalSamba() {
+  const roomUrl = "https://123321wq.digitalsamba.com/hakim-live";
+
+  window.open(roomUrl, "_blank");
+}
