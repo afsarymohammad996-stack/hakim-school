@@ -16,6 +16,8 @@ const supabaseClient = window.supabase.createClient(
 
 const TEACHER_UID = "b37e4fa3-7d75-461a-a663-408d91f1f03e";
 const ROOM_URL = "https://123321wq.digitalsamba.com/hakim-live";
+const TOKEN_FUNCTION_URL =
+  "https://hyetxihayjtzkddfqoba.supabase.co/functions/v1/digital-samba-token";
 
 let grades = [];
 let attendanceRecords = [];
@@ -901,8 +903,6 @@ function addClass(event) {
    HAKIM LIVE - مدیریت کلاس آنلاین
 ========================================= */
 
-/* شروع کلاس توسط دبیر */
-
 async function startLiveClass() {
   if (currentRole !== "teacher") {
     alert("فقط دبیر می‌تواند کلاس را شروع کند.");
@@ -926,8 +926,6 @@ async function startLiveClass() {
   alert("کلاس با موفقیت فعال شد.");
   refreshTeacherLiveStatus();
 }
-
-/* پایان کلاس توسط دبیر */
 
 async function endLiveClass() {
   if (currentRole !== "teacher") {
@@ -953,8 +951,6 @@ async function endLiveClass() {
   refreshTeacherLiveStatus();
 }
 
-/* نمایش وضعیت کلاس برای دبیر */
-
 async function refreshTeacherLiveStatus() {
   const target = el("teacherLiveStatus");
   if (!target) return;
@@ -977,8 +973,6 @@ async function refreshTeacherLiveStatus() {
     ? "وضعیت کلاس: فعال"
     : "وضعیت کلاس: هنوز شروع نشده است.";
 }
-
-/* نمایش وضعیت کلاس برای دانش‌آموز */
 
 async function refreshStudentLiveStatus() {
   const target = el("livePage");
@@ -1030,16 +1024,54 @@ async function refreshStudentLiveStatus() {
   }
 }
 
-/* ورود به اتاق ثابت */
+/* ورود دبیر با توکن امن Digital Samba */
 
-function connectDigitalSamba() {
-  window.open(ROOM_URL, "_blank", "noopener,noreferrer");
+async function connectDigitalSamba() {
+  if (currentRole !== "teacher") {
+    alert("ورود امن دانش‌آموز هنوز راه‌اندازی نشده است.");
+    return;
+  }
+
+  const newWindow = window.open("about:blank", "_blank");
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data.session) {
+      throw new Error("لطفاً دوباره وارد حساب دبیر شوید.");
+    }
+
+    const response = await fetch(TOKEN_FUNCTION_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${data.session.access_token}`
+      },
+      body: JSON.stringify({})
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.link) {
+      throw new Error(result.error || "ساخت لینک ورود ناموفق بود.");
+    }
+
+    if (newWindow) {
+      newWindow.location.href = result.link;
+    } else {
+      window.location.href = result.link;
+    }
+
+  } catch (error) {
+    if (newWindow) newWindow.close();
+    console.error(error);
+    alert(error.message || "ورود به اتاق ناموفق بود.");
+  }
 }
 
-/* ورود دبیر و مدیر به کلاس آنلاین */
-
 function openLiveForStaff(role) {
-  if (role !== "teacher" && role !== "admin") return;
+  if (role !== "teacher") return;
   connectDigitalSamba();
 }
 
