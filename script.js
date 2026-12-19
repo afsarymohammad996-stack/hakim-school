@@ -1,424 +1,732 @@
-let selectedRole = "";
-let liveStream = null;
-let boardInitialized = false;
-let boardDrawing = false;
+/* =====================================
+   HAKIM SCHOOL - COMPLETE SCRIPT
+   Educational demo + Jitsi Live
+===================================== */
+
+let currentRole = "";
+let currentUser = null;
+let activeClass = "";
+let editingItem = null;
+let currentFormType = "";
+let jitsiApi = null;
+let jitsiLoading = false;
+
+const roleNames = {
+  student: "دانش‌آموز",
+  teacher: "دبیر",
+  admin: "مدیر"
+};
+
+const accounts = {
+  admin: { password: "1405", role: "admin", name: "مدیر مدرسه" },
+  teacher: { password: "1234", role: "teacher", name: "دبیر مدرسه" },
+  student: { password: "1111", role: "student", name: "علی رضایی", studentId: 1 }
+};
+
+let students = [
+  {id:1,first:"علی",last:"رضایی",className:"هشتم ۱"},
+  {id:2,first:"محمد",last:"احمدی",className:"هشتم ۱"},
+  {id:3,first:"امیر",last:"کریمی",className:"هشتم ۱"},
+  {id:4,first:"آرین",last:"محمدی",className:"هشتم ۱"},
+  {id:5,first:"پارسا",last:"حسینی",className:"هشتم ۱"},
+  {id:6,first:"مهدی",last:"جعفری",className:"هشتم ۱"},
+  {id:7,first:"رضا",last:"موسوی",className:"هشتم ۱"},
+  {id:8,first:"سینا",last:"قاسمی",className:"هشتم ۱"},
+  {id:9,first:"امیرعلی",last:"اکبری",className:"هشتم ۱"},
+  {id:10,first:"یاسین",last:"صادقی",className:"هشتم ۱"},
+
+  {id:11,first:"محمدطاها",last:"افسری",className:"هشتم ۲"},
+  {id:12,first:"آراد",last:"رحیمی",className:"هشتم ۲"},
+  {id:13,first:"عرفان",last:"نجفی",className:"هشتم ۲"},
+  {id:14,first:"پارسا",last:"قنبری",className:"هشتم ۲"},
+  {id:15,first:"حسین",last:"مرادی",className:"هشتم ۲"},
+  {id:16,first:"علی",last:"رستمی",className:"هشتم ۲"},
+  {id:17,first:"کیان",last:"شریفی",className:"هشتم ۲"},
+  {id:18,first:"مبین",last:"کاظمی",className:"هشتم ۲"},
+  {id:19,first:"سامیار",last:"عباسی",className:"هشتم ۲"},
+  {id:20,first:"طاها",last:"نوری",className:"هشتم ۲"},
+
+  {id:21,first:"آرمین",last:"باقری",className:"هشتم ۳"},
+  {id:22,first:"امیرحسین",last:"زمانی",className:"هشتم ۳"},
+  {id:23,first:"اشکان",last:"بابایی",className:"هشتم ۳"},
+  {id:24,first:"سجاد",last:"یزدانی",className:"هشتم ۳"},
+  {id:25,first:"محمد",last:"زارعی",className:"هشتم ۳"},
+  {id:26,first:"ماهان",last:"طاهری",className:"هشتم ۳"},
+  {id:27,first:"شایان",last:"فلاح",className:"هشتم ۳"},
+  {id:28,first:"ایلیا",last:"اسدی",className:"هشتم ۳"},
+  {id:29,first:"بردیا",last:"حیدری",className:"هشتم ۳"},
+  {id:30,first:"نیما",last:"جعفری",className:"هشتم ۳"}
+];
+
+let homework = [
+  {id:1,title:"حل تمرین صفحه ۴۵",subject:"ریاضی",className:"هشتم ۱",date:"1405/10/25"},
+  {id:2,title:"مطالعه درس پنجم",subject:"علوم",className:"هشتم ۲",date:"1405/10/26"}
+];
+
+let exams = [
+  {id:1,title:"آزمون فصل سوم",subject:"علوم",className:"هشتم ۱",date:"1405/10/28"},
+  {id:2,title:"آزمون درس پنجم",subject:"فارسی",className:"هشتم ۲",date:"1405/10/29"}
+];
+
+let grades = [
+  {id:1,studentId:1,subject:"ریاضی",score:"۱۹",term:"نوبت اول"},
+  {id:2,studentId:1,subject:"علوم",score:"۱۸",term:"نوبت اول"},
+  {id:3,studentId:2,subject:"ریاضی",score:"۱۷",term:"نوبت اول"},
+  {id:4,studentId:11,subject:"فارسی",score:"۲۰",term:"نوبت اول"}
+];
+
+let attendance = [
+  {id:1,studentId:1,date:"1405/10/20",status:"حاضر"},
+  {id:2,studentId:2,date:"1405/10/20",status:"غایب"},
+  {id:3,studentId:11,date:"1405/10/20",status:"حاضر"}
+];
+
+const schedule = [
+  ["شنبه","ریاضی","علوم","فارسی","عربی"],
+  ["یکشنبه","زبان","مطالعات","ریاضی","ورزش"],
+  ["دوشنبه","علوم","فارسی","عربی","ریاضی"],
+  ["سه‌شنبه","مطالعات","زبان","علوم","هنر"],
+  ["چهارشنبه","فارسی","ریاضی","ورزش","مطالعات"]
+];
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+/* ---------- ورود ---------- */
 
 function showLogin(role) {
-  selectedRole = role;
-
-  const titles = {
-    student: "ورود دانش‌آموز",
-    teacher: "ورود دبیر",
-    admin: "ورود مدیر"
-  };
-
-  document.getElementById("roleSection").hidden = true;
-  document.getElementById("loginSection").hidden = false;
-
-  document.getElementById("loginTitle").textContent = titles[role];
-  document.getElementById("message").textContent = "";
+  currentRole = role;
+  $("roleSection").hidden = true;
+  $("loginSection").hidden = false;
+  $("loginTitle").textContent = "ورود " + roleNames[role];
+  $("loginError").textContent = "";
+  $("username").value = "";
+  $("password").value = "";
 }
 
 function backToRoles() {
-  document.getElementById("loginSection").hidden = true;
-  document.getElementById("roleSection").hidden = false;
-
-  document.getElementById("username").value = "";
-  document.getElementById("password").value = "";
+  $("roleSection").hidden = false;
+  $("loginSection").hidden = true;
 }
 
-function login(event) {
-  event.preventDefault();
+function login() {
+  const username = $("username").value.trim();
+  const password = $("password").value;
+  const account = accounts[username];
 
-  if (selectedRole === "student") {
-    document.getElementById("roleSection").hidden = true;
-    document.getElementById("loginSection").hidden = true;
-    document.getElementById("studentDashboard").hidden = false;
-
-    document.querySelector(".header").style.display = "none";
-    document.querySelector("footer").style.display = "none";
-
-    showStudentPage("home");
+  if (!account || account.password !== password || account.role !== currentRole) {
+    $("loginError").textContent = "نام کاربری یا رمز عبور اشتباه است.";
     return;
   }
 
-  document.getElementById("message").textContent =
-    "پنل این بخش هنوز ساخته نشده است.";
+  currentUser = { ...account, username };
+  currentRole = account.role;
+
+  $("loginPage").hidden = true;
+  $("dashboard").hidden = false;
+
+  $("userName").textContent = account.name;
+  $("welcomeName").textContent = account.name;
+  $("userRole").textContent = roleNames[account.role];
+  $("userAvatar").textContent = account.name.charAt(0);
+
+  applyPermissions();
+  renderAll();
+  openPage("home");
 }
 
-function showStudentPage(page) {
-  const pages = {
-    home: "studentHome",
-    grades: "gradesPage",
-    schedule: "schedulePage",
-    homework: "homeworkPage",
-    attendance: "attendancePage",
-    live: "livePage"
+function logout() {
+  leaveOnlineClass();
+  currentUser = null;
+  currentRole = "";
+  $("dashboard").hidden = true;
+  $("loginPage").hidden = false;
+  backToRoles();
+}
+
+/* ---------- دسترسی‌ها ---------- */
+
+function applyPermissions() {
+  const isTeacher = currentRole === "teacher";
+  const isAdmin = currentRole === "admin";
+  const isStudent = currentRole === "student";
+
+  $("addHomeworkBtn").hidden = !isTeacher;
+  $("addExamBtn").hidden = !isTeacher;
+  $("addAttendanceBtn").hidden = !isTeacher;
+  $("addGradeBtn").hidden = !(isTeacher || isAdmin);
+
+  document.querySelector('[data-page="classes"]').hidden = isStudent;
+}
+
+function canManage(type) {
+  if (currentRole === "teacher") {
+    return ["homework","exams","grades","attendance","students"].includes(type);
+  }
+  if (currentRole === "admin") {
+    return type === "grades";
+  }
+  return false;
+}
+
+/* ---------- صفحات ---------- */
+
+function openPage(page) {
+  const allowed = [
+    "home","classes","schedule","homework",
+    "exams","grades","attendance","live"
+  ];
+
+  if (!allowed.includes(page)) return;
+  if (currentRole === "student" && page === "classes") return;
+
+  document.querySelectorAll(".page").forEach(section => {
+    section.hidden = true;
+  });
+
+  $("page-" + page).hidden = false;
+
+  document.querySelectorAll(".nav-link").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+
+  const titles = {
+    home:"داشبورد",
+    classes:"کلاس‌ها",
+    schedule:"برنامه هفتگی",
+    homework:"تکالیف",
+    exams:"آزمون‌ها",
+    grades:"کارنامه و نمرات",
+    attendance:"حضور و غیاب",
+    live:"حکیم لایو"
   };
 
-  Object.values(pages).forEach(function(id) {
-    document.getElementById(id).hidden = true;
-  });
+  $("pageTitle").textContent = titles[page];
 
-  if (pages[page]) {
-    document.getElementById(pages[page]).hidden = false;
-  }
+  if (page === "classes") renderClasses();
+  if (page === "schedule") renderSchedule();
+  if (page === "homework") renderHomework();
+  if (page === "exams") renderExams();
+  if (page === "grades") renderGrades();
+  if (page === "attendance") renderAttendance();
 
-  if (page === "live") {
-    requestAnimationFrame(function() {
-      initializeBoard();
-    });
-  }
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  $("sidebar").classList.remove("open");
 }
 
-/* تکالیف و آزمون‌ها */
-
-function filterHomework(type, button) {
-  const cards = document.querySelectorAll(".task-card");
-
-  cards.forEach(function(card) {
-    card.hidden = type !== "all" && card.dataset.type !== type;
-  });
-
-  document.querySelectorAll(".homework-tab").forEach(function(tab) {
-    tab.classList.remove("active");
-  });
-
-  button.classList.add("active");
+function toggleSidebar() {
+  $("sidebar").classList.toggle("open");
 }
 
-function markHomeworkDone(button) {
-  const card = button.closest(".task-card");
-  const status = card.querySelector(".task-status");
+function renderAll() {
+  $("statClasses").textContent = "۳";
+  $("statHomework").textContent = homework.length;
+  $("statExams").textContent = exams.length;
+  $("statAttendance").textContent = attendance.length;
 
-  if (!status || !status.classList.contains("pending")) {
+  renderClasses();
+  renderSchedule();
+  renderHomework();
+  renderExams();
+  renderGrades();
+  renderAttendance();
+}
+
+/* ---------- کلاس‌ها ---------- */
+
+function renderClasses() {
+  const classes = ["هشتم ۱","هشتم ۲","هشتم ۳"];
+
+  $("classList").innerHTML = classes.map(className => {
+    const count = students.filter(s => s.className === className).length;
+
+    return `
+      <button class="class-card" onclick="showClass('${className}')">
+        <b>🏫 ${className}</b>
+        <span>${count} دانش‌آموز</span>
+      </button>
+    `;
+  }).join("");
+}
+
+function showClass(className) {
+  activeClass = className;
+  $("classDetails").hidden = false;
+  $("classTitle").textContent = "دانش‌آموزان " + className;
+  renderStudents();
+  $("classDetails").scrollIntoView({behavior:"smooth"});
+}
+
+function closeClass() {
+  $("classDetails").hidden = true;
+  activeClass = "";
+}
+
+function renderStudents() {
+  const list = students.filter(s => s.className === activeClass);
+
+  $("studentList").innerHTML = `
+    ${currentRole === "teacher" ? `
+      <div class="panel-heading">
+        <span class="muted">فهرست دانش‌آموزان</span>
+        <button class="small-btn" onclick="openForm('students')">＋ دانش‌آموز جدید</button>
+      </div>` : ""}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ردیف</th><th>نام</th><th>نام خانوادگی</th><th>کلاس</th>
+          ${currentRole === "teacher" ? "<th>عملیات</th>" : ""}
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map((s,index) => `
+            <tr>
+              <td>${index+1}</td>
+              <td>${escapeHTML(s.first)}</td>
+              <td>${escapeHTML(s.last)}</td>
+              <td>${escapeHTML(s.className)}</td>
+              ${currentRole === "teacher" ? `
+                <td>
+                  <button class="action-btn" onclick="editItem('students',${s.id})">ویرایش</button>
+                  <button class="action-btn danger" onclick="deleteItem('students',${s.id})">حذف</button>
+                </td>` : ""}
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- برنامه هفتگی ---------- */
+
+function renderSchedule() {
+  $("scheduleContent").innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>روز</th><th>زنگ اول</th><th>زنگ دوم</th><th>زنگ سوم</th><th>زنگ چهارم</th></tr>
+        </thead>
+        <tbody>
+          ${schedule.map(row => `
+            <tr>${row.map(cell => `<td>${escapeHTML(cell)}</td>`).join("")}</tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- تکالیف ---------- */
+
+function renderHomework() {
+  const list = currentRole === "student"
+    ? homework.filter(item => item.className === "هشتم ۱")
+    : homework;
+
+  $("homeworkList").innerHTML = makeTable(
+    ["عنوان تکلیف","درس","کلاس","مهلت"],
+    list.map(item => [item.title,item.subject,item.className,item.date]),
+    list,
+    "homework"
+  );
+}
+
+/* ---------- آزمون‌ها ---------- */
+
+function renderExams() {
+  const list = currentRole === "student"
+    ? exams.filter(item => item.className === "هشتم ۱")
+    : exams;
+
+  $("examList").innerHTML = makeTable(
+    ["عنوان آزمون","درس","کلاس","تاریخ"],
+    list.map(item => [item.title,item.subject,item.className,item.date]),
+    list,
+    "exams"
+  );
+}
+
+/* ---------- کارنامه ---------- */
+
+function studentName(id) {
+  const student = students.find(s => s.id === Number(id));
+  return student ? student.first + " " + student.last : "دانش‌آموز نامشخص";
+}
+
+function renderGrades() {
+  let list = grades;
+
+  if (currentRole === "student") {
+    list = grades.filter(g => g.studentId === currentUser.studentId);
+  }
+
+  $("gradeList").innerHTML = makeTable(
+    ["نام دانش‌آموز","درس","نمره","نوبت"],
+    list.map(item => [
+      studentName(item.studentId),
+      item.subject,
+      item.score,
+      item.term
+    ]),
+    list,
+    "grades"
+  );
+}
+
+/* ---------- حضور و غیاب ---------- */
+
+function renderAttendance() {
+  let list = attendance;
+
+  if (currentRole === "student") {
+    list = attendance.filter(a => a.studentId === currentUser.studentId);
+  }
+
+  $("attendanceList").innerHTML = makeTable(
+    ["نام دانش‌آموز","تاریخ","وضعیت"],
+    list.map(item => [
+      studentName(item.studentId),
+      item.date,
+      item.status
+    ]),
+    list,
+    "attendance"
+  );
+}
+
+/* ---------- جدول عمومی ---------- */
+
+function makeTable(headers, rows, items, type) {
+  const canEdit =
+    currentRole === "teacher" ||
+    (currentRole === "admin" && type === "grades");
+
+  if (!rows.length) {
+    return `<p class="muted">هنوز اطلاعاتی ثبت نشده است.</p>`;
+  }
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            ${headers.map(h => `<th>${h}</th>`).join("")}
+            ${canEdit ? "<th>عملیات</th>" : ""}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((row,index) => `
+            <tr>
+              ${row.map(cell => `<td>${escapeHTML(cell)}</td>`).join("")}
+              ${canEdit ? `
+                <td>
+                  <button class="action-btn" onclick="editItem('${type}',${items[index].id})">ویرایش</button>
+                  <button class="action-btn danger" onclick="deleteItem('${type}',${items[index].id})">حذف</button>
+                </td>` : ""}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ---------- فرم ثبت و ویرایش ---------- */
+
+function openForm(type,item=null) {
+  if (!canManage(type)) {
+    alert("شما اجازه تغییر این بخش را ندارید.");
     return;
   }
 
-  status.textContent = "انجام‌شده";
-  status.classList.remove("pending");
-  status.classList.add("completed");
+  currentFormType = type;
+  editingItem = item;
 
-  button.textContent = "انجام شد ✓";
-  button.disabled = true;
+  const titles = {
+    homework:"ثبت تکلیف",
+    exams:"ثبت آزمون",
+    grades:"ثبت نمره",
+    attendance:"ثبت حضور و غیاب",
+    students:"ثبت دانش‌آموز"
+  };
 
-  updateHomeworkStats();
+  $("modalTitle").textContent = item ? "ویرایش اطلاعات" : titles[type];
+
+  const fields = {
+    homework: [
+      field("title","عنوان تکلیف","text",item?.title),
+      field("subject","نام درس","text",item?.subject),
+      selectField("className","کلاس",["هشتم ۱","هشتم ۲","هشتم ۳"],item?.className || "هشتم ۱"),
+      field("date","مهلت انجام","text",item?.date || "1405/10/30")
+    ],
+    exams: [
+      field("title","عنوان آزمون","text",item?.title),
+      field("subject","نام درس","text",item?.subject),
+      selectField("className","کلاس",["هشتم ۱","هشتم ۲","هشتم ۳"],item?.className || "هشتم ۱"),
+      field("date","تاریخ آزمون","text",item?.date || "1405/10/30")
+    ],
+    grades: [
+      selectField("studentId","دانش‌آموز",students.map(s => ({
+        value:String(s.id),
+        label:s.first+" "+s.last+" - "+s.className
+      })),String(item?.studentId || 1)),
+      field("subject","نام درس","text",item?.subject),
+      field("score","نمره","number",item?.score),
+      selectField("term","نوبت",["نوبت اول","نوبت دوم","مستمر"],item?.term || "نوبت اول")
+    ],
+    attendance: [
+      selectField("studentId","دانش‌آموز",students.map(s => ({
+        value:String(s.id),
+        label:s.first+" "+s.last+" - "+s.className
+      })),String(item?.studentId || 1)),
+      field("date","تاریخ","text",item?.date || "1405/10/30"),
+      selectField("status","وضعیت",["حاضر","غایب","با تأخیر"],item?.status || "حاضر")
+    ],
+    students: [
+      field("first","نام","text",item?.first),
+      field("last","نام خانوادگی","text",item?.last),
+      selectField("className","کلاس",["هشتم ۱","هشتم ۲","هشتم ۳"],item?.className || activeClass || "هشتم ۱")
+    ]
+  };
+
+  $("formFields").innerHTML = fields[type].join("");
+  $("modal").hidden = false;
 }
 
-function updateHomeworkStats() {
-  const cards = document.querySelectorAll(
-    '.task-card[data-type="homework"]'
-  );
-
-  const pending = document.querySelectorAll(
-    '.task-card[data-type="homework"] .task-status.pending'
-  );
-
-  document.getElementById("totalHomework").textContent =
-    cards.length.toLocaleString("fa-IR");
-
-  document.getElementById("pendingHomework").textContent =
-    pending.length.toLocaleString("fa-IR");
+function field(name,label,type,value="") {
+  return `
+    <div class="form-field">
+      <label>${label}</label>
+      <input name="${name}" type="${type}" value="${escapeHTML(value)}" required
+        ${type === "number" ? 'min="0" max="20" step="0.25"' : ""}>
+    </div>
+  `;
 }
 
-/* حضور و غیاب */
-
-function filterAttendance(type, button) {
-  const rows = document.querySelectorAll(".attendance-row");
-
-  rows.forEach(function(row) {
-    row.hidden = type !== "all" && row.dataset.status !== type;
-  });
-
-  document.querySelectorAll(".attendance-tab").forEach(function(tab) {
-    tab.classList.remove("active");
-  });
-
-  button.classList.add("active");
+function selectField(name,label,options,selected) {
+  return `
+    <div class="form-field">
+      <label>${label}</label>
+      <select name="${name}" required>
+        ${options.map(option => {
+          const value = typeof option === "string" ? option : option.value;
+          const text = typeof option === "string" ? option : option.label;
+          return `<option value="${escapeHTML(value)}" ${String(value) === String(selected) ? "selected" : ""}>${escapeHTML(text)}</option>`;
+        }).join("")}
+      </select>
+    </div>
+  `;
 }
 
-/* =========================
-   HAKIM LIVE
-========================= */
+function saveForm(event) {
+  event.preventDefault();
 
-/* شروع کلاس و دریافت اجازه دوربین و میکروفون */
-
-async function startLive() {
-  const startButton = document.getElementById("startLiveButton");
-  const video = document.getElementById("localVideo");
-  const placeholder = document.getElementById("videoPlaceholder");
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("مرورگر اجازه دسترسی به دوربین و میکروفون را نمی‌دهد. سایت را با اتصال امن HTTPS یا localhost باز کن.");
+  if (!canManage(currentFormType)) {
+    alert("شما اجازه ثبت یا ویرایش این اطلاعات را ندارید.");
+    closeModal();
     return;
   }
 
-  startButton.disabled = true;
-  startButton.textContent = "در حال اتصال...";
+  const formData = new FormData($("dataForm"));
+  const data = Object.fromEntries(formData.entries());
+
+  if (currentFormType === "grades" || currentFormType === "attendance") {
+    data.studentId = Number(data.studentId);
+  }
+
+  if (currentFormType === "grades") {
+    const score = Number(data.score);
+    if (!Number.isFinite(score) || score < 0 || score > 20) {
+      alert("نمره باید بین صفر تا بیست باشد.");
+      return;
+    }
+  }
+
+  const collections = {homework,exams,grades,attendance,students};
+  const collection = collections[currentFormType];
+
+  if (editingItem) {
+    const index = collection.findIndex(x => x.id === editingItem.id);
+    if (index !== -1) collection[index] = {...collection[index],...data};
+  } else {
+    const newId = Math.max(0,...collection.map(x => x.id)) + 1;
+    collection.push({id:newId,...data});
+  }
+
+  const changedType = currentFormType;
+  closeModal();
+  renderAll();
+
+  if (changedType === "students" && activeClass) renderStudents();
+}
+
+function editItem(type,id) {
+  if (!canManage(type)) {
+    alert("شما اجازه ویرایش این اطلاعات را ندارید.");
+    return;
+  }
+
+  const collections = {homework,exams,grades,attendance,students};
+  const item = collections[type].find(x => x.id === id);
+  if (item) openForm(type,item);
+}
+
+function deleteItem(type,id) {
+  if (!canManage(type)) {
+    alert("شما اجازه حذف این اطلاعات را ندارید.");
+    return;
+  }
+
+  if (!confirm("از حذف این اطلاعات مطمئنی؟")) return;
+
+  const collections = {homework,exams,grades,attendance,students};
+  const collection = collections[type];
+  const index = collection.findIndex(x => x.id === id);
+
+  if (index !== -1) collection.splice(index,1);
+
+  renderAll();
+  if (type === "students" && activeClass) renderStudents();
+}
+
+function closeModal() {
+  $("modal").hidden = true;
+  $("dataForm").reset();
+  editingItem = null;
+  currentFormType = "";
+}
+
+/* ---------- HAKIM LIVE - JITSI ---------- */
+
+// همه کاربران باید دقیقاً از همین نام اتاق استفاده کنند.
+// این نام صرفاً برای آزمایش است و جایگزین احراز هویت نیست.
+const HAKIM_ROOM_NAME = "hakim-highschool-801-live-x7m9q2";
+
+function loadJitsiScript() {
+  return new Promise((resolve,reject) => {
+    if (window.JitsiMeetExternalAPI) {
+      resolve();
+      return;
+    }
+
+    if (jitsiLoading) {
+      const check = setInterval(() => {
+        if (window.JitsiMeetExternalAPI) {
+          clearInterval(check);
+          resolve();
+        }
+      },300);
+
+      setTimeout(() => {
+        clearInterval(check);
+        if (!window.JitsiMeetExternalAPI) {
+          reject(new Error("Jitsi load timeout"));
+        }
+      },20000);
+
+      return;
+    }
+
+    jitsiLoading = true;
+    const script = document.createElement("script");
+    script.src = "https://meet.jit.si/external_api.js";
+
+    script.onload = () => {
+      jitsiLoading = false;
+      resolve();
+    };
+
+    script.onerror = () => {
+      jitsiLoading = false;
+      reject(new Error("Jitsi script failed"));
+    };
+
+    document.head.appendChild(script);
+  });
+}
+
+async function startOnlineClass() {
+  if (!currentUser) {
+    alert("اول وارد حساب کاربری شو.");
+    return;
+  }
+
+  if (jitsiApi) return;
+
+  const container = $("jitsiContainer");
+  const message = $("liveMessage");
+  const joinButton = $("joinClassBtn");
+
+  joinButton.disabled = true;
+  joinButton.textContent = "در حال اتصال...";
+  message.textContent = "در حال آماده‌سازی کلاس آنلاین...";
 
   try {
-    liveStream = await navigator.mediaDevices.getUserMedia({
-      video: true,
-      audio: true
+    await loadJitsiScript();
+
+    container.innerHTML = "";
+
+    jitsiApi = new window.JitsiMeetExternalAPI("meet.jit.si", {
+      roomName: HAKIM_ROOM_NAME,
+      parentNode: container,
+      width: "100%",
+      height: 560,
+      lang: "fa",
+      userInfo: {
+        displayName: currentUser.name
+      },
+      configOverwrite: {
+        startWithAudioMuted: true,
+        startWithVideoMuted: true
+      }
     });
 
-    video.srcObject = liveStream;
+    $("leaveClassBtn").hidden = false;
+    joinButton.hidden = true;
+    message.textContent = "به کلاس آنلاین حکیم متصل شدی.";
 
-    placeholder.hidden = true;
-    video.hidden = false;
-
-    document.getElementById("micButton").disabled = false;
-    document.getElementById("cameraButton").disabled = false;
-
-    document.getElementById("micButton").textContent = "🎙 خاموش کردن میکروفون";
-    document.getElementById("cameraButton").textContent = "📷 خاموش کردن دوربین";
-
-    startButton.textContent = "کلاس فعال است";
-    startButton.disabled = true;
+    jitsiApi.addEventListener("videoConferenceLeft", () => {
+      leaveOnlineClass();
+    });
 
   } catch (error) {
     console.error(error);
-
-    startButton.disabled = false;
-    startButton.textContent = "▶ شروع کلاس";
-
-    if (error.name === "NotAllowedError" ||
-        error.name === "PermissionDeniedError") {
-      alert("اجازه دسترسی به دوربین یا میکروفون داده نشد. مجوزهای مرورگر را بررسی کن.");
-    } else if (error.name === "NotFoundError") {
-      alert("دوربین یا میکروفون در دستگاه پیدا نشد.");
-    } else {
-      alert("اتصال به دوربین و میکروفون انجام نشد. دوباره تلاش کن.");
-    }
+    message.textContent = "اتصال برقرار نشد. اینترنت و دسترسی مرورگر رو بررسی کن.";
+    alert("اتصال به کلاس انجام نشد. چند لحظه بعد دوباره امتحان کن.");
+    jitsiApi = null;
+  } finally {
+    joinButton.disabled = false;
+    joinButton.textContent = "🎥 ورود به کلاس آنلاین";
   }
 }
 
-/* روشن و خاموش کردن میکروفون */
+function leaveOnlineClass() {
+  if (jitsiApi) {
+    const api = jitsiApi;
+    jitsiApi = null;
+    api.dispose();
+  }
 
-function toggleMic() {
-  if (!liveStream) return;
+  if ($("jitsiContainer")) $("jitsiContainer").innerHTML = "";
+  if ($("leaveClassBtn")) $("leaveClassBtn").hidden = true;
+  if ($("joinClassBtn")) $("joinClassBtn").hidden = false;
+  if ($("liveMessage")) $("liveMessage").textContent = "از کلاس خارج شدی.";
+}
 
-  const audioTracks = liveStream.getAudioTracks();
+/* ---------- شروع اولیه ---------- */
 
-  if (!audioTracks.length) return;
-
-  const enabled = !audioTracks[0].enabled;
-
-  audioTracks.forEach(function(track) {
-    track.enabled = enabled;
+document.addEventListener("DOMContentLoaded",() => {
+  $("modal").addEventListener("click",event => {
+    if (event.target === $("modal")) closeModal();
   });
-
-  document.getElementById("micButton").textContent =
-    enabled ? "🎙 خاموش کردن میکروفون" : "🔇 روشن کردن میکروفون";
-}
-
-/* روشن و خاموش کردن دوربین */
-
-function toggleCamera() {
-  if (!liveStream) return;
-
-  const videoTracks = liveStream.getVideoTracks();
-
-  if (!videoTracks.length) return;
-
-  const enabled = !videoTracks[0].enabled;
-
-  videoTracks.forEach(function(track) {
-    track.enabled = enabled;
-  });
-
-  document.getElementById("cameraButton").textContent =
-    enabled ? "📷 خاموش کردن دوربین" : "📷 روشن کردن دوربین";
-}
-
-/* خروج از کلاس */
-
-function stopLive() {
-  if (liveStream) {
-    liveStream.getTracks().forEach(function(track) {
-      track.stop();
-    });
-
-    liveStream = null;
-  }
-
-  const video = document.getElementById("localVideo");
-
-  video.srcObject = null;
-  video.hidden = true;
-
-  document.getElementById("videoPlaceholder").hidden = false;
-
-  document.getElementById("startLiveButton").disabled = false;
-  document.getElementById("startLiveButton").textContent = "▶ شروع کلاس";
-
-  document.getElementById("micButton").disabled = true;
-  document.getElementById("cameraButton").disabled = true;
-
-  document.getElementById("micButton").textContent = "🎙 میکروفون";
-  document.getElementById("cameraButton").textContent = "📷 دوربین";
-}
-
-/* چت آزمایشی کلاس */
-
-function sendLiveMessage(event) {
-  event.preventDefault();
-
-  const input = document.getElementById("chatInput");
-  const messages = document.getElementById("chatMessages");
-
-  const message = input.value.trim();
-
-  if (!message) return;
-
-  const messageBox = document.createElement("div");
-  messageBox.className = "chat-message own-message";
-
-  const name = document.createElement("strong");
-  name.textContent = "شما";
-
-  const text = document.createElement("p");
-  text.textContent = message;
-
-  messageBox.appendChild(name);
-  messageBox.appendChild(text);
-
-  messages.appendChild(messageBox);
-
-  input.value = "";
-  messages.scrollTop = messages.scrollHeight;
-}
-
-/* تخته هوشمند */
-
-function initializeBoard() {
-  if (boardInitialized) return;
-
-  const canvas = document.getElementById("liveBoard");
-  if (!canvas) return;
-
-  const context = canvas.getContext("2d");
-
-  function resizeBoard() {
-    const rect = canvas.getBoundingClientRect();
-
-    if (!rect.width) return;
-
-    const oldImage = canvas.width && canvas.height
-      ? canvas.toDataURL()
-      : null;
-
-    canvas.width = rect.width * window.devicePixelRatio;
-    canvas.height = rect.height * window.devicePixelRatio;
-
-    context.setTransform(
-      window.devicePixelRatio, 0,
-      0, window.devicePixelRatio,
-      0, 0
-    );
-
-    context.fillStyle = "#FFFFFF";
-    context.fillRect(0, 0, rect.width, rect.height);
-
-    if (oldImage) {
-      const image = new Image();
-
-      image.onload = function() {
-        context.drawImage(
-          image,
-          0, 0,
-          rect.width,
-          rect.height
-        );
-      };
-
-      image.src = oldImage;
-    }
-  }
-
-  resizeBoard();
-
-  window.addEventListener("resize", resizeBoard);
-
-  function getPosition(event) {
-    const rect = canvas.getBoundingClientRect();
-
-    return {
-      x: event.clientX - rect.left,
-      y: event.clientY - rect.top
-    };
-  }
-
-  canvas.addEventListener("pointerdown", function(event) {
-    boardDrawing = true;
-
-    const position = getPosition(event);
-
-    context.beginPath();
-    context.moveTo(position.x, position.y);
-
-    canvas.setPointerCapture(event.pointerId);
-  });
-
-  canvas.addEventListener("pointermove", function(event) {
-    if (!boardDrawing) return;
-
-    const position = getPosition(event);
-
-    context.lineWidth = 3;
-    context.lineCap = "round";
-    context.lineJoin = "round";
-    context.strokeStyle = "#17263D";
-
-    context.lineTo(position.x, position.y);
-    context.stroke();
-  });
-
-  function stopDrawing() {
-    boardDrawing = false;
-    context.beginPath();
-  }
-
-  canvas.addEventListener("pointerup", stopDrawing);
-  canvas.addEventListener("pointercancel", stopDrawing);
-  canvas.addEventListener("pointerleave", stopDrawing);
-
-  boardInitialized = true;
-}
-
-function clearBoard() {
-  const canvas = document.getElementById("liveBoard");
-  const context = canvas.getContext("2d");
-  const rect = canvas.getBoundingClientRect();
-
-  context.clearRect(0, 0, canvas.width, canvas.height);
-
-  context.fillStyle = "#FFFFFF";
-  context.fillRect(0, 0, rect.width, rect.height);
-}
-
-/* خروج از حساب */
-
-function logout() {
-  stopLive();
-
-  document.getElementById("studentDashboard").hidden = true;
-  document.getElementById("roleSection").hidden = false;
-  document.getElementById("loginSection").hidden = true;
-
-  document.querySelector(".header").style.display = "flex";
-  document.querySelector("footer").style.display = "block";
-
-  document.getElementById("username").value = "";
-  document.getElementById("password").value = "";
-  document.getElementById("message").textContent = "";
-
-  selectedRole = "";
-
-  showStudentPage("home");
-}
+});
