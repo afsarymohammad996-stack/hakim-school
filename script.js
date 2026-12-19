@@ -1,3 +1,4 @@
+
 /* =========================================
    HAKIM SCHOOL - COMPLETE SCRIPT
 ========================================= */
@@ -6,7 +7,6 @@ let selectedRole = "";
 let currentRole = "";
 
 const SUPABASE_URL = "https://hyetxihayjtzkddfqoba.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_ULGV5ssG4ukFovnWJD6e_g_yGR3dyyr";
 
 const supabaseClient = window.supabase.createClient(
@@ -118,15 +118,58 @@ function backToRoles() {
   selectedRole = "";
 }
 
-function login(event) {
+async function login(event) {
   event.preventDefault();
 
   const username = el("username").value.trim();
   const password = el("password").value;
+
+  if (selectedRole === "teacher") {
+    try {
+      const { data, error } =
+        await supabaseClient.auth.signInWithPassword({
+          email: username,
+          password: password
+        });
+
+      if (error) {
+        el("message").textContent =
+          "ایمیل یا رمز عبور دبیر اشتباه است.";
+        return;
+      }
+
+      if (
+        data.user.id !==
+        "b37e4fa3-7d75-461a-a663-408d91f1f03e"
+      ) {
+        await supabaseClient.auth.signOut();
+        el("message").textContent =
+          "این حساب اجازه ورود به پنل دبیر را ندارد.";
+        return;
+      }
+
+      currentRole = "teacher";
+      el("loginSection").hidden = true;
+      showTeacherPanel();
+      return;
+
+    } catch (error) {
+      console.error(error);
+      el("message").textContent =
+        "ارتباط با سرور برقرار نشد.";
+      return;
+    }
+  }
+
   const account = demoAccounts[selectedRole];
 
-  if (!account || username !== account.username || password !== account.password) {
-    el("message").textContent = "نام کاربری یا رمز عبور اشتباه است.";
+  if (
+    !account ||
+    username !== account.username ||
+    password !== account.password
+  ) {
+    el("message").textContent =
+      "نام کاربری یا رمز عبور اشتباه است.";
     return;
   }
 
@@ -139,8 +182,9 @@ function login(event) {
     showStudentPage("home");
   }
 
-  if (currentRole === "teacher") showTeacherPanel();
-  if (currentRole === "admin") showAdminPanel();
+  if (currentRole === "admin") {
+    showAdminPanel();
+  }
 }
 
 function hideStaffPanels() {
@@ -149,7 +193,12 @@ function hideStaffPanels() {
   });
 }
 
-function logout() {
+async function logout() {
+  if (currentRole === "teacher") {
+    const { error } = await supabaseClient.auth.signOut();
+    if (error) console.error("Sign out error:", error);
+  }
+
   hideStaffPanels();
 
   if (el("studentDashboard")) el("studentDashboard").hidden = true;
@@ -545,6 +594,8 @@ function addGrade(event) {
   teacherSection("grades");
   alert("نمره ثبت شد.");
 }
+
+/* نمایش نمرات */
 
 function renderGrades() {
   if (!grades.length) return "<p class='empty-message'>هنوز نمره‌ای ثبت نشده است.</p>";
