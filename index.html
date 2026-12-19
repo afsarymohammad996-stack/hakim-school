@@ -37,7 +37,7 @@
   <section class="login" id="loginSection" hidden>
     <h2 id="loginTitle">ورود</h2>
     <form onsubmit="login(event)">
-      <input id="username" type="text" placeholder="نام کاربری" required>
+      <input id="username" type="email" placeholder="ایمیل حساب کاربری" required>
       <input id="password" type="password" placeholder="رمز عبور" required>
       <button type="submit">ورود</button>
     </form>
@@ -538,6 +538,7 @@
 <footer>© 2026 HAKIM SCHOOL</footer>
 
 <script crossorigin src="https://unpkg.com/@digitalsamba/embedded-sdk"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./script.js"></script>
 
 </body>
