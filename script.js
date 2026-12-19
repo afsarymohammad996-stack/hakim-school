@@ -14,6 +14,9 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+const TEACHER_UID = "b37e4fa3-7d75-461a-a663-408d91f1f03e";
+const ROOM_URL = "https://123321wq.digitalsamba.com/hakim-live";
+
 let grades = [];
 let attendanceRecords = [];
 let completedHomework = [];
@@ -36,7 +39,6 @@ let students = [
 
 const demoAccounts = {
   student: { username: "student", password: "Hakim1407" },
-  teacher: { username: "teacher", password: "Hakim1406" },
   admin: { username: "admin", password: "Hakim1405" }
 };
 
@@ -56,7 +58,7 @@ function safeText(value) {
   })[char]);
 }
 
-/* ذخیره اطلاعات در همین مرورگر */
+/* ذخیره اطلاعات در مرورگر */
 
 function saveHakimData() {
   const data = {
@@ -126,25 +128,19 @@ async function login(event) {
 
   if (selectedRole === "teacher") {
     try {
-      const { data, error } =
-        await supabaseClient.auth.signInWithPassword({
-          email: username,
-          password: password
-        });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: username,
+        password: password
+      });
 
-      if (error) {
-        el("message").textContent =
-          "ایمیل یا رمز عبور دبیر اشتباه است.";
+      if (error || !data.user) {
+        el("message").textContent = "ایمیل یا رمز عبور دبیر اشتباه است.";
         return;
       }
 
-      if (
-        data.user.id !==
-        "b37e4fa3-7d75-461a-a663-408d91f1f03e"
-      ) {
+      if (data.user.id !== TEACHER_UID) {
         await supabaseClient.auth.signOut();
-        el("message").textContent =
-          "این حساب اجازه ورود به پنل دبیر را ندارد.";
+        el("message").textContent = "این حساب اجازه ورود به پنل دبیر را ندارد.";
         return;
       }
 
@@ -155,8 +151,7 @@ async function login(event) {
 
     } catch (error) {
       console.error(error);
-      el("message").textContent =
-        "ارتباط با سرور برقرار نشد.";
+      el("message").textContent = "ارتباط با سرور برقرار نشد.";
       return;
     }
   }
@@ -168,8 +163,7 @@ async function login(event) {
     username !== account.username ||
     password !== account.password
   ) {
-    el("message").textContent =
-      "نام کاربری یا رمز عبور اشتباه است.";
+    el("message").textContent = "نام کاربری یا رمز عبور اشتباه است.";
     return;
   }
 
@@ -201,7 +195,9 @@ async function logout() {
 
   hideStaffPanels();
 
-  if (el("studentDashboard")) el("studentDashboard").hidden = true;
+  if (el("studentDashboard")) {
+    el("studentDashboard").hidden = true;
+  }
 
   el("loginSection").hidden = true;
   el("roleSection").hidden = false;
@@ -237,6 +233,7 @@ function showStudentPage(page) {
   if (page === "grades") renderStudentGrades();
   if (page === "homework") renderStudentAssignments();
   if (page === "attendance") renderStudentAttendance();
+  if (page === "live") refreshStudentLiveStatus();
 }
 
 /* صفحه اصلی دانش‌آموز */
@@ -262,7 +259,12 @@ function renderStudentGrades() {
     <div class="table-wrapper">
       <table>
         <thead>
-          <tr><th>دانش‌آموز</th><th>کلاس</th><th>درس</th><th>نمره</th></tr>
+          <tr>
+            <th>دانش‌آموز</th>
+            <th>کلاس</th>
+            <th>درس</th>
+            <th>نمره</th>
+          </tr>
         </thead>
         <tbody>
           ${grades.map(g => `
@@ -365,7 +367,12 @@ function renderStudentAttendance() {
     <div class="table-wrapper">
       <table>
         <thead>
-          <tr><th>دانش‌آموز</th><th>کلاس</th><th>وضعیت</th><th>تاریخ</th></tr>
+          <tr>
+            <th>دانش‌آموز</th>
+            <th>کلاس</th>
+            <th>وضعیت</th>
+            <th>تاریخ</th>
+          </tr>
         </thead>
         <tbody>
           ${attendanceRecords.map(a => `
@@ -419,7 +426,10 @@ function renderTeacherPanel() {
 
   panel.innerHTML = `
     <div class="dashboard-header">
-      <div><h2>پنل دبیران | HAKIM SCHOOL</h2><p>مدیریت امور آموزشی</p></div>
+      <div>
+        <h2>پنل دبیران | HAKIM SCHOOL</h2>
+        <p>مدیریت امور آموزشی</p>
+      </div>
       <button class="logout-button" onclick="logout()">خروج</button>
     </div>
 
@@ -476,16 +486,21 @@ function teacherSection(section) {
         <select id="gradeClass" required>
           ${classes.map(c => `<option value="${safeText(c)}">${safeText(c)}</option>`).join("")}
         </select>
+
         <label>دانش‌آموز</label>
         <select id="gradeStudent" required>
-          ${students.map(s => `<option value="${s.id}">${safeText(s.name)} - ${safeText(s.className)}</option>`).join("")}
+          ${students.map(s => `<option value="${safeText(s.id)}">${safeText(s.name)} - ${safeText(s.className)}</option>`).join("")}
         </select>
+
         <label>نام درس</label>
         <input id="gradeSubject" required>
+
         <label>نمره از ۲۰</label>
         <input id="gradeValue" type="number" min="0" max="20" step="0.25" required>
+
         <button type="submit">ثبت نمره</button>
       </form>
+
       <h3>نمرات ثبت‌شده</h3>
       ${renderGrades()}
     `;
@@ -497,16 +512,19 @@ function teacherSection(section) {
       <form class="staff-form" onsubmit="addAttendance(event)">
         <label>دانش‌آموز</label>
         <select id="attendanceStudent" required>
-          ${students.map(s => `<option value="${s.id}">${safeText(s.name)} - ${safeText(s.className)}</option>`).join("")}
+          ${students.map(s => `<option value="${safeText(s.id)}">${safeText(s.name)} - ${safeText(s.className)}</option>`).join("")}
         </select>
+
         <label>وضعیت</label>
         <select id="attendanceStatus">
           <option value="حاضر">حاضر</option>
           <option value="غایب">غایب</option>
           <option value="تأخیر">تأخیر</option>
         </select>
+
         <button type="submit">ثبت وضعیت</button>
       </form>
+
       ${renderAttendance()}
     `;
   }
@@ -517,17 +535,22 @@ function teacherSection(section) {
       <form class="staff-form" onsubmit="addAssignment(event)">
         <label>عنوان</label>
         <input id="assignmentTitle" required>
+
         <label>درس</label>
         <input id="assignmentSubject" required>
+
         <label>نوع</label>
         <select id="assignmentType">
           <option value="تکلیف">تکلیف</option>
           <option value="آزمون">آزمون</option>
         </select>
+
         <label>مهلت</label>
         <input id="assignmentDeadline" placeholder="مثلاً ۱۴۰۵/۱۰/۲۰">
+
         <button type="submit">ثبت</button>
       </form>
+
       ${renderAssignments()}
     `;
   }
@@ -537,11 +560,27 @@ function teacherSection(section) {
       <div class="live-card">
         <div class="live-icon">📹</div>
         <h3>مدیریت کلاس آنلاین</h3>
-        <p>برای شروع یا ورود به کلاس آنلاین، دکمه زیر را انتخاب کنید.</p>
-        <p class="muted">مدیریت دسترسی میکروفون و تخته باید از تنظیمات اتاق Digital Samba انجام شود.</p>
-        <button class="live-button" onclick="connectDigitalSamba()">ورود به کلاس آنلاین</button>
+        <p id="teacherLiveStatus">در حال بررسی وضعیت کلاس...</p>
+
+        <button class="live-button" onclick="startLiveClass()">
+          شروع کلاس
+        </button>
+
+        <button class="live-button" onclick="endLiveClass()">
+          پایان کلاس
+        </button>
+
+        <button class="live-button" onclick="connectDigitalSamba()">
+          ورود به اتاق کلاس
+        </button>
+
+        <p class="muted">
+          آدرس اتاق ثابت است و با هر بار شروع کلاس تغییر نمی‌کند.
+        </p>
       </div>
     `;
+
+    refreshTeacherLiveStatus();
   }
 }
 
@@ -598,12 +637,16 @@ function addGrade(event) {
 /* نمایش نمرات */
 
 function renderGrades() {
-  if (!grades.length) return "<p class='empty-message'>هنوز نمره‌ای ثبت نشده است.</p>";
+  if (!grades.length) {
+    return "<p class='empty-message'>هنوز نمره‌ای ثبت نشده است.</p>";
+  }
 
   return `
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>درس</th><th>نمره</th></tr></thead>
+        <thead>
+          <tr><th>دانش‌آموز</th><th>کلاس</th><th>درس</th><th>نمره</th></tr>
+        </thead>
         <tbody>
           ${grades.map(g => `
             <tr>
@@ -650,7 +693,9 @@ function renderAttendance() {
   return `
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>دانش‌آموز</th><th>کلاس</th><th>وضعیت</th><th>تاریخ</th></tr></thead>
+        <thead>
+          <tr><th>دانش‌آموز</th><th>کلاس</th><th>وضعیت</th><th>تاریخ</th></tr>
+        </thead>
         <tbody>
           ${attendanceRecords.map(a => `
             <tr>
@@ -685,12 +730,16 @@ function addAssignment(event) {
 }
 
 function renderAssignments() {
-  if (!assignments.length) return "<p class='empty-message'>موردی ثبت نشده است.</p>";
+  if (!assignments.length) {
+    return "<p class='empty-message'>موردی ثبت نشده است.</p>";
+  }
 
   return `
     <div class="table-wrapper">
       <table>
-        <thead><tr><th>عنوان</th><th>درس</th><th>نوع</th><th>مهلت</th></tr></thead>
+        <thead>
+          <tr><th>عنوان</th><th>درس</th><th>نوع</th><th>مهلت</th></tr>
+        </thead>
         <tbody>
           ${assignments.map(a => `
             <tr>
@@ -731,7 +780,10 @@ function renderAdminPanel() {
 
   panel.innerHTML = `
     <div class="dashboard-header">
-      <div><h2>پنل مدیریت | HAKIM SCHOOL</h2><p>مدیریت سامانه آموزشی</p></div>
+      <div>
+        <h2>پنل مدیریت | HAKIM SCHOOL</h2>
+        <p>مدیریت سامانه آموزشی</p>
+      </div>
       <button class="logout-button" onclick="logout()">خروج</button>
     </div>
 
@@ -780,9 +832,11 @@ function adminSection(section) {
     content.innerHTML = `
       <h3>کاربران سامانه</h3>
       ${students.map(s => `
-        <div class="info-card">${safeText(s.name)} - کلاس ${safeText(s.className)}</div>
+        <div class="info-card">
+          ${safeText(s.name)} - کلاس ${safeText(s.className)}
+        </div>
       `).join("")}
-      <div class="info-card">دبیر نمونه</div>
+      <div class="info-card">دبیر سامانه</div>
       <div class="info-card">مدیر سامانه</div>
     `;
   }
@@ -795,6 +849,7 @@ function adminSection(section) {
         <input id="newClassName" required>
         <button type="submit">افزودن کلاس</button>
       </form>
+
       ${classes.map(c => `
         <div class="info-card">
           کلاس ${safeText(c)} - ${students.filter(s => s.className === c).length} دانش‌آموز
@@ -842,18 +897,150 @@ function addClass(event) {
   alert("کلاس جدید اضافه شد.");
 }
 
+/* =========================================
+   HAKIM LIVE - مدیریت کلاس آنلاین
+========================================= */
+
+/* شروع کلاس توسط دبیر */
+
+async function startLiveClass() {
+  if (currentRole !== "teacher") {
+    alert("فقط دبیر می‌تواند کلاس را شروع کند.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("live_class")
+    .update({
+      is_active: true,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1);
+
+  if (error) {
+    console.error(error);
+    alert("شروع کلاس انجام نشد. تنظیمات Supabase را بررسی کنید.");
+    return;
+  }
+
+  alert("کلاس با موفقیت فعال شد.");
+  refreshTeacherLiveStatus();
+}
+
+/* پایان کلاس توسط دبیر */
+
+async function endLiveClass() {
+  if (currentRole !== "teacher") {
+    alert("فقط دبیر می‌تواند کلاس را تمام کند.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("live_class")
+    .update({
+      is_active: false,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", 1);
+
+  if (error) {
+    console.error(error);
+    alert("پایان کلاس انجام نشد. تنظیمات Supabase را بررسی کنید.");
+    return;
+  }
+
+  alert("کلاس به پایان رسید.");
+  refreshTeacherLiveStatus();
+}
+
+/* نمایش وضعیت کلاس برای دبیر */
+
+async function refreshTeacherLiveStatus() {
+  const target = el("teacherLiveStatus");
+  if (!target) return;
+
+  target.textContent = "در حال بررسی وضعیت کلاس...";
+
+  const { data, error } = await supabaseClient
+    .from("live_class")
+    .select("is_active")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    target.textContent = "خطا در دریافت وضعیت کلاس.";
+    console.error(error);
+    return;
+  }
+
+  target.textContent = data.is_active
+    ? "وضعیت کلاس: فعال"
+    : "وضعیت کلاس: هنوز شروع نشده است.";
+}
+
+/* نمایش وضعیت کلاس برای دانش‌آموز */
+
+async function refreshStudentLiveStatus() {
+  const target = el("livePage");
+  if (!target) return;
+
+  target.innerHTML = `
+    <div class="live-card">
+      <h3>کلاس آنلاین HAKIM LIVE</h3>
+      <p>در حال بررسی وضعیت کلاس...</p>
+    </div>
+  `;
+
+  const { data, error } = await supabaseClient
+    .from("live_class")
+    .select("is_active")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    target.innerHTML = `
+      <div class="live-card">
+        <h3>کلاس آنلاین</h3>
+        <p>دریافت وضعیت کلاس با مشکل مواجه شد.</p>
+        <button onclick="refreshStudentLiveStatus()">تلاش دوباره</button>
+      </div>
+    `;
+    console.error(error);
+    return;
+  }
+
+  if (data.is_active) {
+    target.innerHTML = `
+      <div class="live-card">
+        <h3>کلاس آنلاین فعال است</h3>
+        <p>دبیر کلاس را شروع کرده است. می‌توانید وارد شوید.</p>
+        <button class="live-button" onclick="connectDigitalSamba()">
+          ورود به کلاس آنلاین
+        </button>
+      </div>
+    `;
+  } else {
+    target.innerHTML = `
+      <div class="live-card">
+        <h3>کلاس هنوز شروع نشده است</h3>
+        <p>وقتی دبیر کلاس را شروع کند، امکان ورود برای شما فعال می‌شود.</p>
+        <button onclick="refreshStudentLiveStatus()">بررسی دوباره</button>
+      </div>
+    `;
+  }
+}
+
+/* ورود به اتاق ثابت */
+
+function connectDigitalSamba() {
+  window.open(ROOM_URL, "_blank", "noopener,noreferrer");
+}
+
 /* ورود دبیر و مدیر به کلاس آنلاین */
 
 function openLiveForStaff(role) {
   if (role !== "teacher" && role !== "admin") return;
   connectDigitalSamba();
-}
-
-/* اتصال به Digital Samba */
-
-function connectDigitalSamba() {
-  const roomUrl = "https://123321wq.digitalsamba.com/hakim-live";
-  window.open(roomUrl, "_blank", "noopener,noreferrer");
 }
 
 /* شروع سامانه */
@@ -863,3 +1050,15 @@ document.addEventListener("DOMContentLoaded", () => {
   updateStudentHome();
   updateHomeworkStats();
 });
+
+/* به‌روزرسانی خودکار وضعیت کلاس هر ۵ ثانیه */
+
+setInterval(() => {
+  if (currentRole === "student" && el("livePage") && !el("livePage").hidden) {
+    refreshStudentLiveStatus();
+  }
+
+  if (currentRole === "teacher" && el("teacherLiveStatus")) {
+    refreshTeacherLiveStatus();
+  }
+}, 5000);
