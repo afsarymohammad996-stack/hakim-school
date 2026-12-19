@@ -5,6 +5,15 @@
 let selectedRole = "";
 let currentRole = "";
 
+const SUPABASE_URL = "https://hyetxihayjtzkddfqoba.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_ULGV5ssG4ukFovnWJD6e_g_yGR3dyyr";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
 let grades = [];
 let attendanceRecords = [];
 let completedHomework = [];
