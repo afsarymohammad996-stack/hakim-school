@@ -1,209 +1,240 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080d14">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>HAKIM SCHOOL</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <header class="header">
-    <div class="logo">HS</div>
-    <div>
-      <h1>HAKIM SCHOOL</h1>
-      <p>سامانه هوشمند مدیریت مدرسه</p>
+
+<header class="header">
+  <div class="logo">HS</div>
+  <div>
+    <h1>HAKIM SCHOOL</h1>
+    <p>سامانه هوشمند مدرسه حکیم</p>
+  </div>
+</header>
+
+<main class="main">
+
+  <section class="hero">
+    <h2>به مدرسه حکیم خوش آمدید</h2>
+    <p>سامانه یکپارچه آموزش و ارتباط با مدرسه</p>
+  </section>
+
+  <section id="roleSection" class="role-section">
+    <h2>ورود به سامانه</h2>
+    <p>نقش خود را انتخاب کنید</p>
+
+    <div class="role-buttons">
+      <button onclick="showLogin('student')">ورود دانش‌آموز</button>
+      <button onclick="showLogin('teacher')">ورود دبیر</button>
+      <button onclick="showLogin('admin')">ورود مدیر</button>
     </div>
-  </header>
+  </section>
 
-  <main>
-    <section class="hero">
-      <span class="hero-tag">آموزش هوشمند</span>
-      <h2>به حکیم اسکول خوش آمدید</h2>
-      <p>محیطی یکپارچه برای دانش‌آموزان، دبیران و مدیران</p>
-    </section>
+  <section id="loginSection" class="login-section" hidden>
+    <h2 id="loginTitle">ورود</h2>
 
-    <section id="roleSection" class="panel">
-      <h2>انتخاب نوع ورود</h2>
-      <div class="role-grid">
-        <button class="role-card" onclick="showLogin('student')">
-          <span>🎓</span><strong>دانش‌آموز</strong>
-          <small>ورود به پنل دانش‌آموزی</small>
-        </button>
-        <button class="role-card" onclick="showLogin('teacher')">
-          <span>📚</span><strong>دبیر</strong>
-          <small>ورود به پنل دبیران</small>
-        </button>
-        <button class="role-card" onclick="showLogin('admin')">
-          <span>🏫</span><strong>مدیر</strong>
-          <small>مدیریت مدرسه</small>
-        </button>
-      </div>
-    </section>
+    <form onsubmit="login(event)">
+      <input id="username" type="text" placeholder="نام کاربری" required>
+      <input id="password" type="password" placeholder="رمز عبور" required>
+      <button type="submit">ورود به پنل</button>
+    </form>
 
-    <section id="loginSection" class="panel login-panel" hidden>
-      <button class="back-button" onclick="backToRoles()">← بازگشت</button>
-      <h2 id="loginTitle">ورود</h2>
-      <form onsubmit="login(event)">
-        <label for="username">نام کاربری یا ایمیل</label>
-        <input id="username" type="text" autocomplete="username" required>
-        <label for="password">رمز عبور</label>
-        <input id="password" type="password" autocomplete="current-password" required>
-        <p id="message" class="message"></p>
-        <button class="primary-button" type="submit">ورود به سامانه</button>
-      </form>
-    </section>
+    <p id="message"></p>
+    <button type="button" onclick="backToRoles()">بازگشت</button>
+  </section>
 
-    <section id="studentDashboard" class="dashboard" hidden>
-      <div class="dashboard-head">
-        <div><h2>پنل دانش‌آموز</h2><p>به پنل آموزشی خود خوش آمدید.</p></div>
-        <button class="logout-button" onclick="logout()">خروج</button>
-      </div>
-      <nav class="tabs">
-        <button class="active" onclick="showStudentPage('home',this)">خانه</button>
-        <button onclick="showStudentPage('grades',this)">نمرات</button>
-        <button onclick="showStudentPage('schedule',this)">برنامه کلاسی</button>
-        <button onclick="showStudentPage('homework',this)">تکالیف</button>
-        <button onclick="showStudentPage('attendance',this)">حضور و غیاب</button>
-        <button onclick="showStudentPage('live',this)">کلاس آنلاین</button>
-      </nav>
+  <!-- پنل دانش آموز -->
+  <section id="studentDashboard" class="dashboard" hidden>
 
-      <div id="student-home" class="page">
-        <h3>خلاصه وضعیت آموزشی</h3>
-        <div class="stats">
-          <article class="stat"><span>📘</span><strong id="homeworkCount">۳</strong><small>تکلیف فعال</small></article>
-          <article class="stat"><span>⭐</span><strong>۱۸</strong><small>میانگین نمونه</small></article>
-          <article class="stat"><span>🗓️</span><strong>۹۵٪</strong><small>حضور نمونه</small></article>
+    <aside class="sidebar">
+      <h2>پنل دانش‌آموز</h2>
+      <button onclick="showStudentPage('home')">خانه</button>
+      <button onclick="showStudentPage('grades')">کارنامه</button>
+      <button onclick="showStudentPage('schedule')">برنامه هفتگی</button>
+      <button onclick="showStudentPage('homework')">تکالیف</button>
+      <button onclick="showStudentPage('attendance')">حضور و غیاب</button>
+      <button onclick="showStudentPage('live')">کلاس آنلاین</button>
+      <button onclick="logout()">خروج</button>
+    </aside>
+
+    <div class="dashboard-content">
+
+      <section id="studentHome" class="page">
+        <h2>خوش آمدید 👋</h2>
+        <p>به پنل دانش‌آموزی مدرسه حکیم خوش آمدید.</p>
+
+        <div class="cards">
+          <div class="card" onclick="showStudentPage('grades')">
+            <h3>کارنامه</h3>
+            <p>مشاهده نمرات</p>
+          </div>
+          <div class="card" onclick="showStudentPage('schedule')">
+            <h3>برنامه هفتگی</h3>
+            <p>برنامه کلاس‌ها</p>
+          </div>
+          <div class="card" onclick="showStudentPage('homework')">
+            <h3>تکالیف</h3>
+            <p>تکالیف و امتحانات</p>
+          </div>
+          <div class="card" onclick="showStudentPage('attendance')">
+            <h3>حضور و غیاب</h3>
+            <p>وضعیت حضور</p>
+          </div>
+          <div class="card" onclick="showStudentPage('live')">
+            <h3>کلاس آنلاین</h3>
+            <p>ورود به کلاس مجازی</p>
+          </div>
         </div>
-        <div class="notice"><strong>اطلاعیه</strong><p>برای مشاهده کلاس آنلاین، از بخش کلاس آنلاین استفاده کنید.</p></div>
-      </div>
+      </section>
 
-      <div id="student-grades" class="page" hidden>
-        <h3>کارنامه و نمرات</h3>
-        <div class="table-wrap"><table>
-          <thead><tr><th>درس</th><th>نمره</th><th>وضعیت</th></tr></thead>
+      <section id="gradesPage" class="page" hidden>
+        <h2>کارنامه تحصیلی</h2>
+        <table>
+          <thead>
+            <tr><th>درس</th><th>نمره</th></tr>
+          </thead>
           <tbody>
-            <tr><td>ریاضی</td><td>۱۸</td><td>خوب</td></tr>
-            <tr><td>علوم</td><td>۱۹</td><td>عالی</td></tr>
-            <tr><td>فارسی</td><td>۲۰</td><td>عالی</td></tr>
-            <tr><td>زبان انگلیسی</td><td>۱۸</td><td>خوب</td></tr>
+            <tr><td>ریاضی</td><td>۱۸</td></tr>
+            <tr><td>علوم</td><td>۱۹</td></tr>
+            <tr><td>فارسی</td><td>۱۷</td></tr>
+            <tr><td>عربی</td><td>۱۶</td></tr>
+            <tr><td>انگلیسی</td><td>۲۰</td></tr>
           </tbody>
-        </table></div>
-      </div>
+        </table>
+        <h3>معدل: ۱۸</h3>
+      </section>
 
-      <div id="student-schedule" class="page" hidden>
-        <h3>برنامه هفتگی</h3>
-        <div class="table-wrap"><table>
-          <thead><tr><th>روز</th><th>زنگ اول</th><th>زنگ دوم</th><th>زنگ سوم</th></tr></thead>
+      <section id="schedulePage" class="page" hidden>
+        <h2>برنامه هفتگی</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>روز</th><th>زنگ اول</th><th>زنگ دوم</th><th>زنگ سوم</th>
+            </tr>
+          </thead>
           <tbody>
             <tr><td>شنبه</td><td>ریاضی</td><td>علوم</td><td>فارسی</td></tr>
-            <tr><td>یکشنبه</td><td>عربی</td><td>زبان</td><td>ورزش</td></tr>
+            <tr><td>یکشنبه</td><td>عربی</td><td>انگلیسی</td><td>ورزش</td></tr>
             <tr><td>دوشنبه</td><td>علوم</td><td>ریاضی</td><td>مطالعات</td></tr>
-            <tr><td>سه‌شنبه</td><td>فارسی</td><td>هنر</td><td>عربی</td></tr>
-            <tr><td>چهارشنبه</td><td>زبان</td><td>ریاضی</td><td>علوم</td></tr>
+            <tr><td>سه‌شنبه</td><td>فارسی</td><td>عربی</td><td>هنر</td></tr>
+            <tr><td>چهارشنبه</td><td>انگلیسی</td><td>علوم</td><td>ریاضی</td></tr>
           </tbody>
-        </table></div>
-      </div>
+        </table>
+      </section>
 
-      <div id="student-homework" class="page" hidden>
-        <h3>تکالیف و آزمون‌ها</h3>
-        <div id="homeworkList" class="item-list">
-          <article class="item"><strong>تمرین ریاضی</strong><p>حل تمرین‌های فصل جاری</p><small>درس ریاضی</small></article>
-          <article class="item"><strong>تحقیق علوم</strong><p>تحقیق درباره انرژی</p><small>درس علوم</small></article>
-          <article class="item"><strong>امتحان فارسی</strong><p>آمادگی برای آزمون کلاسی</p><small>درس فارسی</small></article>
+      <section id="homeworkPage" class="page" hidden>
+        <h2>تکالیف و امتحانات</h2>
+
+        <div class="stats">
+          <div class="card">کل تکالیف: <span id="totalHomework">2</span></div>
+          <div class="card">باقی‌مانده: <span id="pendingHomework">2</span></div>
+          <div class="card">امتحانات: <span id="totalExams">2</span></div>
         </div>
-      </div>
 
-      <div id="student-attendance" class="page" hidden>
-        <h3>وضعیت حضور و غیاب</h3>
-        <div class="table-wrap"><table>
-          <thead><tr><th>تاریخ</th><th>وضعیت</th></tr></thead>
-          <tbody><tr><td>شنبه</td><td>حاضر</td></tr><tr><td>یکشنبه</td><td>حاضر</td></tr><tr><td>دوشنبه</td><td>تأخیر</td></tr></tbody>
-        </table></div>
-      </div>
+        <div class="homework-list">
+          <div class="homework-card" data-type="homework">
+            <h3>تمرین ریاضی</h3>
+            <p>حل تمرین‌های کتاب ریاضی</p>
+            <button onclick="markHomeworkDone(this)">انجام شد</button>
+          </div>
 
-      <div id="student-live" class="page" hidden>
-        <h3>کلاس آنلاین حکیم</h3>
-        <p>برای ورود به کلاس، روی دکمه زیر بزنید.</p>
-        <button class="primary-button" onclick="connectDigitalSamba()">ورود به کلاس آنلاین</button>
-        <p class="hint">اتاق توسط دبیر در سایت دیجیتال سامبا فعال می‌شود.</p>
-      </div>
-    </section>
+          <div class="homework-card" data-type="homework">
+            <h3>خلاصه فصل علوم</h3>
+            <p>خلاصه‌نویسی فصل علوم</p>
+            <button onclick="markHomeworkDone(this)">انجام شد</button>
+          </div>
 
-    <section id="teacherDashboard" class="dashboard" hidden>
-      <div class="dashboard-head">
-        <div><h2>پنل دبیر</h2><p>مدیریت کلاس و امور آموزشی</p></div>
-        <button class="logout-button" onclick="logout()">خروج</button>
-      </div>
-      <nav class="tabs">
-        <button class="active" onclick="showStaffPage('teacher','overview',this)">خانه</button>
-        <button onclick="showStaffPage('teacher','classes',this)">کلاس‌ها</button>
-        <button onclick="showStaffPage('teacher','grades',this)">نمرات</button>
-        <button onclick="showStaffPage('teacher','assignments',this)">تکالیف</button>
-        <button onclick="showStaffPage('teacher','attendance',this)">حضور و غیاب</button>
-        <button onclick="showStaffPage('teacher','live',this)">کلاس آنلاین</button>
-      </nav>
-      <div id="teacher-overview" class="page"><h3>خوش آمدید دبیر گرامی</h3><p>از منوی بالا بخش مورد نظر را انتخاب کنید.</p></div>
-      <div id="teacher-classes" class="page" hidden><h3>کلاس‌های من</h3><div class="item">پایه هشتم - کلاس اول</div></div>
-      <div id="teacher-grades" class="page" hidden>
-        <h3>ثبت نمره</h3>
-        <div class="form-grid">
-          <input id="gradeStudent" placeholder="نام دانش‌آموز">
-          <input id="gradeSubject" placeholder="نام درس">
-          <input id="gradeValue" type="number" min="0" max="20" placeholder="نمره">
-          <button class="primary-button" onclick="addGrade()">ثبت نمره</button>
+          <div class="homework-card" data-type="exam">
+            <h3>امتحان فارسی</h3>
+            <p>زمان امتحان: شنبه</p>
+          </div>
+
+          <div class="homework-card" data-type="exam">
+            <h3>امتحان ریاضی</h3>
+            <p>زمان امتحان: دوشنبه</p>
+          </div>
         </div>
-        <div id="teacherGradeList" class="item-list"></div>
-      </div>
-      <div id="teacher-assignments" class="page" hidden>
-        <h3>ثبت تکلیف</h3>
-        <div class="form-grid">
-          <input id="assignmentTitle" placeholder="عنوان تکلیف">
-          <input id="assignmentSubject" placeholder="نام درس">
-          <input id="assignmentDeadline" type="text" placeholder="مهلت تحویل">
-          <button class="primary-button" onclick="addAssignment()">ثبت تکلیف</button>
+      </section>
+
+      <section id="attendancePage" class="page" hidden>
+        <h2>حضور و غیاب</h2>
+
+        <div class="attendance-filters">
+          <button onclick="filterAttendance('all')">همه</button>
+          <button onclick="filterAttendance('present')">حاضر</button>
+          <button onclick="filterAttendance('absent')">غایب</button>
+          <button onclick="filterAttendance('late')">تأخیر</button>
         </div>
-        <div id="teacherAssignmentList" class="item-list"></div>
-      </div>
-      <div id="teacher-attendance" class="page" hidden>
-        <h3>ثبت حضور و غیاب</h3>
-        <div class="form-grid">
-          <input id="attendanceStudent" placeholder="نام دانش‌آموز">
-          <select id="attendanceStatus"><option>حاضر</option><option>غایب</option><option>تأخیر</option></select>
-          <button class="primary-button" onclick="addAttendance()">ثبت وضعیت</button>
+
+        <table>
+          <thead>
+            <tr><th>تاریخ</th><th>وضعیت</th></tr>
+          </thead>
+          <tbody id="attendanceTable">
+            <tr data-status="present"><td>۱۴۰۵/۰۹/۲۰</td><td>حاضر</td></tr>
+            <tr data-status="absent"><td>۱۴۰۵/۰۹/۲۱</td><td>غایب</td></tr>
+            <tr data-status="late"><td>۱۴۰۵/۰۹/۲۲</td><td>تأخیر</td></tr>
+            <tr data-status="present"><td>۱۴۰۵/۰۹/۲۳</td><td>حاضر</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="livePage" class="page" hidden>
+        <h2>کلاس آنلاین</h2>
+
+        <div class="live-room-header">
+          <h3>کلاس مجازی مدرسه حکیم</h3>
+          <p>برای ورود به کلاس روی دکمه زیر بزنید.</p>
         </div>
-        <div id="teacherAttendanceList" class="item-list"></div>
-      </div>
-      <div id="teacher-live" class="page" hidden>
-        <h3>کلاس آنلاین</h3>
-        <p>اتاق را از سایت دیجیتال سامبا فعال کنید، سپس از اینجا وارد شوید.</p>
-        <button class="primary-button" onclick="connectDigitalSamba()">ورود دبیر به کلاس</button>
-      </div>
-    </section>
 
-    <section id="adminDashboard" class="dashboard" hidden>
-      <div class="dashboard-head">
-        <div><h2>پنل مدیریت</h2><p>مدیریت کلی سامانه مدرسه</p></div>
-        <button class="logout-button" onclick="logout()">خروج</button>
-      </div>
-      <nav class="tabs">
-        <button class="active" onclick="showStaffPage('admin','overview',this)">خانه</button>
-        <button onclick="showStaffPage('admin','users',this)">کاربران</button>
-        <button onclick="showStaffPage('admin','classes',this)">کلاس‌ها</button>
-        <button onclick="showStaffPage('admin','records',this)">گزارش‌ها</button>
-        <button onclick="showStaffPage('admin','live',this)">کلاس آنلاین</button>
-      </nav>
-      <div id="admin-overview" class="page"><h3>خلاصه مدیریت</h3><div class="stats"><article class="stat"><strong>۱</strong><small>کلاس نمونه</small></article><article class="stat"><strong>۳</strong><small>نقش کاربری</small></article></div></div>
-      <div id="admin-users" class="page" hidden><h3>مدیریت کاربران</h3><p>حساب‌های نمایشی سامانه فعال هستند.</p></div>
-      <div id="admin-classes" class="page" hidden><h3>کلاس‌ها</h3><div class="item">پایه هشتم - کلاس اول</div></div>
-      <div id="admin-records" class="page" hidden><h3>گزارش‌ها</h3><p>گزارش‌های آموزشی در این بخش نمایش داده می‌شوند.</p></div>
-      <div id="admin-live" class="page" hidden><h3>کلاس آنلاین</h3><p>اتاق را از سایت دیجیتال سامبا فعال کنید.</p><button class="primary-button" onclick="connectDigitalSamba()">ورود به کلاس آنلاین</button></div>
-    </section>
-  </main>
+        <div class="card">
+          <h3>اتصال به کلاس آنلاین</h3>
+          <div id="digitalSambaRoom"></div>
+          <button id="connectSambaButton" onclick="connectDigitalSamba()">
+            ورود به کلاس آنلاین
+          </button>
+        </div>
 
-  <footer>HAKIM SCHOOL © 2026</footer>
+        <div class="card">
+          <h3>تخته هوشمند</h3>
+          <canvas id="liveBoard" width="700" height="350"></canvas>
+          <button onclick="clearBoard()">پاک کردن تخته</button>
+        </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="./script.js"></script>
+        <div class="card">
+          <h3>شرکت‌کنندگان</h3>
+          <ul id="participantsList">
+            <li>دبیر</li>
+            <li>دانش‌آموزان</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>گفت‌وگوی کلاس</h3>
+          <div id="chatMessages"></div>
+          <form onsubmit="sendLiveMessage(event)">
+            <input id="chatInput" type="text" placeholder="پیام خود را بنویسید..." required>
+            <button type="submit">ارسال</button>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <p>© HAKIM SCHOOL | سامانه مدرسه حکیم</p>
+</footer>
+
+<script src="https://unpkg.com/@digitalsamba/embedded-sdk"></script>
+<script src="./script.js"></script>
+
 </body>
 </html>
